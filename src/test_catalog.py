@@ -1,7 +1,7 @@
 
 from pathlib import Path
 
-from sample_catalog import load_instrument
+from src.sample_catalog import load_instrument
 
 
 project_folder = Path(__file__).resolve().parent.parent

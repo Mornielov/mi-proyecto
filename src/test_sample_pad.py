@@ -4,9 +4,9 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
-from sample_catalog import load_instrument
-from sample_pad import SamplePad
-from audio_engine import AudioEngine
+from src.sample_catalog import load_instrument
+from src.sample_pad import SamplePad
+from src.audio_engine import AudioEngine
 
 
 project_folder = Path(__file__).resolve().parent.parent
