@@ -2,6 +2,7 @@
 import time
 
 from src.audio_engine import AudioEngine
+from src.paths import SAMPLES_DIR
 from src.sample_catalog import load_instrument
 from src.sample_processor import trim_sample
 
@@ -10,7 +11,7 @@ BPM = 108
 NOTE_LENGTH = 1.7
 
 # Cargamos nuestro instrumento.
-instrument = load_instrument("samples")
+instrument = load_instrument(SAMPLES_DIR)
 
 # Creamos un banco de notas.
 bank = {}

@@ -5,13 +5,13 @@ Tema visual: 音の森 — El bosque del sonido
 Este módulo contiene únicamente estilos.
 No modifica audio, patrones ni comportamiento de los editores.
 """
-from pathlib import Path
+from src.paths import ASSETS_DIR
+
+
 def apply_sound_lab_theme(window):
 
     wallpaper_path = (
-        Path(__file__).resolve().parent.parent
-        / "assets"
-        / "forest_wallpaper.png"
+        ASSETS_DIR / "forest_wallpaper.png"
     ).as_posix()
 
     stylesheet = """
