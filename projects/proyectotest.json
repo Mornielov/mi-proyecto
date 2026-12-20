@@ -1,0 +1,503 @@
+{
+  "version": 2,
+  "title": "Pequeñas órbitas",
+  "bpm": 108,
+  "steps_per_beat": 2,
+  "arrangement": [
+    "A",
+    "B",
+    "A",
+    "B",
+    "C",
+    "D",
+    "A",
+    "B",
+    "C",
+    "D",
+    "C",
+    "D",
+    "A",
+    "B",
+    "A"
+  ],
+  "patterns": {
+    "A": {
+      "steps": [
+        [
+          "C4",
+          "G4"
+        ],
+        [
+          "Eb4"
+        ],
+        [
+          "G4",
+          "Bb4"
+        ],
+        [
+          "C5"
+        ],
+        [
+          "Bb3",
+          "F4"
+        ],
+        [
+          "G4"
+        ],
+        [
+          "Eb4",
+          "G4"
+        ],
+        [
+          "D4"
+        ]
+      ],
+      "events": [
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 2,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb4",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C5",
+          "start": 6,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb3",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "F4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "D4",
+          "start": 14,
+          "duration": 2,
+          "velocity": 1.0
+        }
+      ]
+    },
+    "B": {
+      "steps": [
+        [
+          "C4",
+          "Eb4",
+          "G4"
+        ],
+        [],
+        [
+          "Bb4"
+        ],
+        [
+          "G4"
+        ],
+        [
+          "Ab4",
+          "C5"
+        ],
+        [
+          "Bb4"
+        ],
+        [
+          "G4"
+        ],
+        [
+          "Eb4"
+        ]
+      ],
+      "events": [
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb4",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 6,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Ab4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C5",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb4",
+          "start": 10,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 14,
+          "duration": 2,
+          "velocity": 1.0
+        }
+      ]
+    },
+    "C": {
+      "steps": [
+        [
+          "F4",
+          "C5"
+        ],
+        [
+          "D5"
+        ],
+        [
+          "C5",
+          "Ab4"
+        ],
+        [
+          "G4"
+        ],
+        [
+          "Eb4",
+          "Bb4"
+        ],
+        [
+          "G4"
+        ],
+        [
+          "F4",
+          "Ab4"
+        ],
+        [
+          "G4"
+        ]
+      ],
+      "events": [
+        {
+          "note": "F4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C5",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "D5",
+          "start": 2,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C5",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Ab4",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 6,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "F4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Ab4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 14,
+          "duration": 2,
+          "velocity": 1.0
+        }
+      ]
+    },
+    "D": {
+      "steps": [
+        [
+          "C4",
+          "G4",
+          "C5"
+        ],
+        [],
+        [
+          "Bb4"
+        ],
+        [
+          "Ab4"
+        ],
+        [
+          "G4",
+          "Eb4"
+        ],
+        [
+          "D4"
+        ],
+        [
+          "C4",
+          "Eb4",
+          "G4"
+        ],
+        []
+      ],
+      "events": [
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C5",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb4",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Ab4",
+          "start": 6,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        }
+      ]
+    },
+    "E": {
+      "steps": [
+        [
+          "Bb3"
+        ],
+        [
+          "C4"
+        ],
+        [
+          "D4"
+        ],
+        [
+          "Eb4"
+        ],
+        [
+          "F4"
+        ],
+        [
+          "G4"
+        ],
+        [
+          "Ab4"
+        ],
+        [
+          "Bb4"
+        ]
+      ],
+      "events": [
+        {
+          "note": "Bb3",
+          "start": 0,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "C4",
+          "start": 2,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "D4",
+          "start": 4,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Eb4",
+          "start": 6,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "F4",
+          "start": 8,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Ab4",
+          "start": 12,
+          "duration": 2,
+          "velocity": 1.0
+        },
+        {
+          "note": "Bb4",
+          "start": 14,
+          "duration": 2,
+          "velocity": 1.0
+        }
+      ]
+    }
+  }
+}
