@@ -3,6 +3,8 @@ import sounddevice as sd
 import numpy as np
 import threading
 
+from src.audio_utils import gate_audio
+
 
 class AudioEngine:
     """
@@ -37,12 +39,26 @@ class AudioEngine:
         self.stop()
         self.trigger(sample)
 
-    def trigger(self, sample):
+    def trigger(self, sample, velocity=1.0, duration=None):
         """
         Añade una nueva voz sin interrumpir las anteriores.
+
+        velocity: intensidad de la nota, entre 0.0 y 1.0.
+        duration: si se indica (en segundos), la nota se corta
+                  a esa duración con un fundido final corto.
+                  Con None, el sample suena completo.
         """
 
+        velocity = max(0.0, min(1.0, float(velocity)))
+
         audio = sample.audio.astype(np.float32, copy=False)
+
+        if duration is not None:
+            audio = gate_audio(
+                audio,
+                sample.sample_rate,
+                duration
+            )
 
         with self._lock:
 
@@ -75,7 +91,8 @@ class AudioEngine:
 
             self.voices.append({
                 "audio": audio,
-                "position": 0
+                "position": 0,
+                "gain": velocity
             })
 
             stream = self.stream
@@ -112,7 +129,7 @@ class AudioEngine:
                 ]
 
                 outdata[:available] += (
-                    audio_block * self.volume
+                    audio_block * (self.volume * voice["gain"])
                 )
 
                 voice["position"] += available

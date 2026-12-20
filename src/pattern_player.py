@@ -17,11 +17,25 @@ class PatternPlayer(QObject):
     finished = Signal()
     playback_stopped = Signal()
 
-    def __init__(self, audio_engine, sample_bank, parent=None):
+    def __init__(
+        self,
+        audio_engine,
+        sample_bank,
+        parent=None,
+        gate_by_duration=False
+    ):
         super().__init__(parent)
 
         self.audio_engine = audio_engine
         self.sample_bank = sample_bank
+
+        # Si es True, cada nota se corta cuando termina su duración
+        # (con un fundido corto). Con False, cada sample suena entero,
+        # que es lo habitual en instrumentos percusivos.
+        self.gate_by_duration = gate_by_duration
+
+        # Tiempo que falta para el siguiente tick al pausar.
+        self._remaining_ms = None
 
         self.song = None
         self.arrangement_index = 0
@@ -50,13 +64,23 @@ class PatternPlayer(QObject):
 
         self._play_current_tick()
 
+        self.timer.start(self._tick_interval_ms())
+
+    def _tick_interval_ms(self):
         # Cada paso antiguo equivale a dos semicorcheas.
-        interval = max(
+        return max(
             1,
-            round(song.step_duration * 1000 / 2)
+            round(self.song.step_duration * 1000 / 2)
         )
 
-        self.timer.start(interval)
+    def _event_seconds(self, event):
+        """Duración de una nota en segundos, o None si no se recorta."""
+
+        if not self.gate_by_duration:
+            return None
+
+        # Una unidad de duración equivale a una semicorchea.
+        return event.duration * self.song.step_duration / 2
 
     def _get_current_pattern(self):
         pattern_name = self.song.arrangement[
@@ -82,7 +106,11 @@ class PatternPlayer(QObject):
                     print(f"Nota no encontrada: {event.note}")
                     continue
 
-                self.audio_engine.trigger(sample)
+                self.audio_engine.trigger(
+                    sample,
+                    velocity=event.velocity,
+                    duration=self._event_seconds(event)
+                )
 
         # Compatibilidad con patrones antiguos que solo tienen steps.
         else:
@@ -110,6 +138,13 @@ class PatternPlayer(QObject):
         )
 
     def _advance(self):
+        # Tras reanudar, el primer intervalo es el que faltaba;
+        # a partir de aquí se recupera el intervalo normal.
+        normal_interval = self._tick_interval_ms()
+
+        if self.timer.interval() != normal_interval:
+            self.timer.setInterval(normal_interval)
+
         self.tick_index += 1
 
         current_pattern_name = self.song.arrangement[
@@ -142,20 +177,25 @@ class PatternPlayer(QObject):
 
     def pause(self):
         if self.timer.isActive():
+            # Guardamos lo que faltaba para el siguiente tick.
+            self._remaining_ms = max(1, self.timer.remainingTime())
+
             self.timer.stop()
-            self.audio_engine.stop()
+
+            # Pausa el audio conservando las voces que estaban sonando.
+            self.audio_engine.pause()
             self.paused = True
 
     def resume(self):
         if self.paused and self.song is not None:
-            self._play_current_tick()
+            # El tick actual ya se tocó antes de pausar:
+            # no se repite, se continúa donde se quedó.
+            self.audio_engine.resume()
 
-            interval = max(
-                1,
-                round(self.song.step_duration * 1000 / 2)
+            self.timer.start(
+                self._remaining_ms or self._tick_interval_ms()
             )
 
-            self.timer.start(interval)
             self.paused = False
 
     def stop(self):
@@ -166,6 +206,7 @@ class PatternPlayer(QObject):
         self.step_index = 0
 
         self.paused = False
+        self._remaining_ms = None
         self.song = None
 
         self.audio_engine.stop()
