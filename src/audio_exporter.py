@@ -3,7 +3,54 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from src.audio_utils import gate_audio, normalize_peak
+from src.audio_utils import (
+    MAX_SIMULTANEOUS_VOICES,
+    fade_tail,
+    gate_audio,
+    normalize_peak
+)
+
+
+def _limit_voices(voices, sample_rate):
+    """
+    Aplica al render el mismo límite de voces simultáneas que el motor.
+
+    `voices` son diccionarios con "start" (frame de inicio) y "audio",
+    ordenados por inicio. Cuando una voz nueva empieza y ya hay
+    MAX_SIMULTANEOUS_VOICES sonando, la más antigua se apaga con un
+    fundido corto. Las voces que ya se están apagando no cuentan.
+    """
+
+    active = []
+
+    for voice in voices:
+
+        active = [
+            other for other in active
+            if other["start"] + len(other["audio"]) > voice["start"]
+        ]
+
+        sounding = [
+            other for other in active
+            if not other["fading"]
+        ]
+
+        if len(sounding) >= MAX_SIMULTANEOUS_VOICES:
+
+            oldest = sounding[0]
+
+            position = voice["start"] - oldest["start"]
+
+            oldest["audio"] = np.concatenate([
+                oldest["audio"][:position],
+                fade_tail(oldest["audio"], position, sample_rate)
+            ])
+
+            oldest["fading"] = True
+
+        voice["fading"] = False
+
+        active.append(voice)
 
 
 def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
@@ -97,13 +144,19 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
         if duration is not None:
             audio = gate_audio(audio, sample_rate, duration)
 
-        prepared.append(
-            (round(event_time * sample_rate), audio, velocity)
-        )
+        prepared.append({
+            "start": round(event_time * sample_rate),
+            "audio": audio,
+            "velocity": velocity
+        })
+
+    prepared.sort(key=lambda voice: voice["start"])
+
+    _limit_voices(prepared, sample_rate)
 
     total_frames = max(
-        start + len(audio)
-        for start, audio, _ in prepared
+        voice["start"] + len(voice["audio"])
+        for voice in prepared
     )
 
     output = np.zeros(
@@ -111,11 +164,12 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
         dtype=np.float32
     )
 
-    for start, audio, velocity in prepared:
+    for voice in prepared:
 
-        end = start + len(audio)
+        start = voice["start"]
+        end = start + len(voice["audio"])
 
-        output[start:end] += audio * velocity
+        output[start:end] += voice["audio"] * voice["velocity"]
 
     output *= volume
 

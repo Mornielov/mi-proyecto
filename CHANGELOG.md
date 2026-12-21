@@ -17,6 +17,18 @@ un conjunto de cambios, y cada subida se anota aquí.
   `events` sin actualizar `steps` (por ejemplo con `clear_notes()`) hacía
   sonar de nuevo las notas antiguas. El audio de los proyectos existentes
   no cambia.
+- Reproductor: el reloj cuenta hasta plazos absolutos en lugar de repetir
+  un intervalo en milisegundos enteros. A 101 bpm el último de 48 ticks
+  llegaba 24 ms tarde porque el redondeo se acumulaba; ahora llega a
+  menos de 1 ms. Pausar y reanudar conservan el tiempo que faltaba para
+  el siguiente tick, y si la aplicación se bloquea más de 2 ticks el
+  reproductor continúa desde ese momento, sin tocar todo de golpe.
+  Sigue usando el reloj de la aplicación y no el de la tarjeta de sonido,
+  así que pueden quedar pocos milisegundos de variación entre ticks.
+- El límite de 32 voces simultáneas se aplica también al exportar, de
+  modo que el motor y el exportador producen la misma mezcla. La voz
+  más antigua se apaga con un fundido de 30 ms; antes el motor la
+  cortaba en seco y se oía un clic.
 
 ## 0.3.0
 

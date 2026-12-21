@@ -6,6 +6,10 @@ import numpy as np
 # Evita el "clic" que produciría un corte brusco.
 RELEASE_SECONDS = 0.03
 
+# Máximo de voces sonando a la vez. Lo comparten el motor en tiempo real
+# y el exportador, para que lo que se exporta suene como lo que se oye.
+MAX_SIMULTANEOUS_VOICES = 32
+
 
 def gate_audio(audio, sample_rate, duration, release=RELEASE_SECONDS):
     """
@@ -30,6 +34,24 @@ def gate_audio(audio, sample_rate, duration, release=RELEASE_SECONDS):
     )[:, None]
 
     return gated
+
+
+def fade_tail(audio, position, sample_rate, release=RELEASE_SECONDS):
+    """
+    Devuelve lo que queda por sonar de una voz (desde `position`) con un
+    fundido de salida de `release` segundos.
+
+    Se usa para apagar la voz más antigua cuando se supera el límite de
+    voces, sin el "clic" que produciría cortarla en seco. Si ya queda
+    menos audio que el fundido, lo devuelve tal cual: terminará solo.
+    """
+
+    return gate_audio(
+        audio[position:],
+        sample_rate,
+        release,
+        release
+    )
 
 
 def normalize_peak(audio, ceiling=1.0):

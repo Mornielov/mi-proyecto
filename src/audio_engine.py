@@ -3,7 +3,11 @@ import sounddevice as sd
 import numpy as np
 import threading
 
-from src.audio_utils import gate_audio
+from src.audio_utils import (
+    MAX_SIMULTANEOUS_VOICES,
+    fade_tail,
+    gate_audio
+)
 
 
 class AudioEngine:
@@ -14,7 +18,7 @@ class AudioEngine:
     Cada voz mantiene su propia posición de reproducción.
     """
 
-    MAX_VOICES = 32
+    MAX_VOICES = MAX_SIMULTANEOUS_VOICES
 
     # Tiempo que tarda el limitador en volver al nivel normal
     # después de haber bajado la ganancia por un pico.
@@ -92,14 +96,30 @@ class AudioEngine:
                     callback=self._audio_callback
                 )
 
-            # Si alcanzamos el límite, eliminamos la voz más antigua.
-            if len(self.voices) >= self.MAX_VOICES:
-                self.voices.pop(0)
+            # Si alcanzamos el límite, la voz más antigua se apaga con un
+            # fundido corto (cortarla en seco haría "clic"). Las voces que
+            # ya se están apagando no cuentan para el límite.
+            sounding = [
+                voice for voice in self.voices
+                if not voice["fading"]
+            ]
+
+            if len(sounding) >= self.MAX_VOICES:
+                oldest = sounding[0]
+
+                oldest["audio"] = fade_tail(
+                    oldest["audio"],
+                    oldest["position"],
+                    self.sample_rate
+                )
+                oldest["position"] = 0
+                oldest["fading"] = True
 
             self.voices.append({
                 "audio": audio,
                 "position": 0,
-                "gain": velocity
+                "gain": velocity,
+                "fading": False
             })
 
             stream = self.stream
