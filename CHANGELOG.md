@@ -3,6 +3,23 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.5.0
+
+- Steel Tongue Pad: ahora se toca con el teclado, una letra por nota.
+  Las letras recorren el teclado empezando por la fila `qwertyuiop` y
+  siguen por `asdfghjkl` y `zxcvbnm`; la nota más grave se queda con la
+  primera. Con las 11 notas actuales: Q W E R T Y U I O P y A, de
+  grave a agudo. La letra aparece en la esquina de cada botón y en su
+  tooltip, y el botón se hunde un instante al tocarlo con el teclado.
+- Las letras suenan aunque el foco esté en otro elemento de la ventana,
+  pero solo mientras la pestaña del pad está visible, para no estorbar
+  al escribir en el resto de la aplicación. Mantener una tecla pulsada
+  no repite la nota.
+- Con más de 26 notas, las que sobran se tocan solo con el ratón en
+  lugar de repetir letras.
+- Nuevo `src/keyboard_map.py`: el reparto de letras vive aparte para que
+  cualquier instrumento futuro lo reutilice con `bind_keys`.
+
 ## 0.4.0
 
 - Nuevo nombre provisional, **Mi Sound Lab**, definido en una sola

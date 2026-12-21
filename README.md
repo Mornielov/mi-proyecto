@@ -33,6 +33,13 @@ python -m src.main
 Hay que lanzarlo con `python -m src.main` (y no `python src/main.py`)
 para que los imports `src.…` funcionen.
 
+## Tocar con el teclado
+
+En la pestaña STEEL TONGUE PAD cada nota tiene una letra (se ve en la
+esquina de su botón), repartidas de grave a agudo: `Q W E R T Y U I O P`
+y después `A S D F ...`. Los instrumentos futuros pueden reutilizar el
+mismo reparto con `bind_keys` de `src/keyboard_map.py`.
+
 ## Estructura
 
 - `src/`: código de la aplicación.

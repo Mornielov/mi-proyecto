@@ -1,4 +1,5 @@
 
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QWidget,
     QGridLayout,
@@ -7,6 +8,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout
 )
 
+from src.keyboard_map import bind_keys
+
 
 class SamplePad(QWidget):
     """
@@ -14,7 +17,16 @@ class SamplePad(QWidget):
 
     Cada botón reproduce un AudioSample
     mediante el motor de audio.
+
+    También se toca con el teclado: una letra por nota, repartidas de
+    grave a agudo (ver keyboard_map.py).
     """
+
+    # Cuánto se queda "hundido" el botón al tocar con una tecla. Con el
+    # ratón Qt ya lo hace solo mientras se mantiene el clic; con el
+    # teclado no hay botón físico, así que se simula un toque corto para
+    # ver qué nota ha sonado.
+    KEY_FLASH_MS = 120
 
     def __init__(self, instrument, audio_engine, parent=None):
         super().__init__(parent)
@@ -54,7 +66,12 @@ class SamplePad(QWidget):
             )
         )
 
+        # Se guarda el orden usado: la posición de cada nota en esta lista
+        # es la misma que la de su botón y la de su letra.
+        self.ordered_instrument = ordered_instrument
+
         self.buttons = []
+        self.key_labels = []
 
         for index, item in enumerate(ordered_instrument):
 
@@ -96,6 +113,85 @@ class SamplePad(QWidget):
             self.buttons.append(button)
 
         main_layout.addLayout(self.grid)
+
+        # Teclado: la nota número i (de grave a agudo) responde a la
+        # letra número i de keyboard_map.
+        self.key_letters, self.shortcuts = bind_keys(
+            self,
+            [
+                lambda index=index: self.press_note(index)
+                for index in range(len(ordered_instrument))
+            ]
+        )
+
+        for button, letter in zip(self.buttons, self.key_letters):
+            self.key_labels.append(self._add_key_badge(button, letter))
+
+    def _add_key_badge(self, button, letter):
+        """
+        Dibuja la letra en la esquina del botón y la añade al tooltip.
+
+        Es un QLabel hijo del botón, transparente al ratón, para que los
+        clics sigan llegando al botón y no haya que cambiar su texto (que
+        es el nombre de la nota). Tiene fondo propio para leerse igual con
+        el botón normal que pulsado, donde cambian los colores.
+        """
+
+        note_name = button.text()
+
+        if letter is None:
+            button.setToolTip(note_name)
+            return None
+
+        button.setToolTip(f"{note_name}  ·  tecla {letter.upper()}")
+
+        badge = QLabel(letter.upper(), button)
+        badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        badge.setFixedSize(20, 20)
+        badge.move(8, 6)
+        badge.setStyleSheet("""
+            background-color: #171c22;
+            color: #e6edf3;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        """)
+        badge.show()
+
+        return badge
+
+    def press_note(self, index):
+        """
+        Toca la nota número `index` (de grave a agudo) desde el teclado.
+
+        Hace lo mismo que un clic en su botón y además lo hunde un
+        momento para que se vea.
+        """
+
+        button = self.buttons[index]
+
+        button.setDown(True)
+        QTimer.singleShot(
+            self.KEY_FLASH_MS,
+            lambda: self._release_button(button)
+        )
+
+        self.play_sample(self.ordered_instrument[index])
+
+    @staticmethod
+    def _release_button(button):
+        """
+        Suelta el botón tras el toque corto.
+
+        Si la ventana se cierra durante esos milisegundos el botón ya no
+        existe y Qt lanza RuntimeError al tocarlo; no hay nada que soltar.
+        """
+
+        try:
+            button.setDown(False)
+        except RuntimeError:
+            pass
 
     def play_sample(self, item):
         """
