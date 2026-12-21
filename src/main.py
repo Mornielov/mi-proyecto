@@ -24,6 +24,7 @@ from src.waveform import WaveformWidget
 from src.audio_engine import AudioEngine
 from pathlib import Path
 from src.sample_catalog import load_instrument
+from src.paths import SAMPLES_DIR
 from src.sample_pad import SamplePad
 from src.piano_roll import PianoRoll
 from src.sound_lab_theme import apply_sound_lab_theme
@@ -248,11 +249,7 @@ class SoundLab(QMainWindow):
         # -------------------------------------------------
         # STEEL TONGUE PAD
         # -------------------------------------------------
-        samples_folder = (
-                Path(__file__).resolve().parent / "../samples"
-        )
-
-        instrument = load_instrument(samples_folder)
+        instrument = load_instrument(SAMPLES_DIR)
 
         # Banco de samples para los módulos musicales.
         self.sample_bank = {

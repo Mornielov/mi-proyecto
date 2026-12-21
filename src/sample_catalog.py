@@ -1,8 +1,6 @@
 
 from pathlib import Path
 
-from sample_manager import load_sample
-from sample_analyzer import analyze_sample
 from src.sample_manager import load_sample
 from src.sample_analyzer import analyze_sample
 

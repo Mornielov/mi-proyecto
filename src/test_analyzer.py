@@ -1,7 +1,7 @@
 
 from pathlib import Path
 
-from sample_analyzer import analyze_folder
+from src.sample_analyzer import analyze_folder
 
 
 project_folder = Path(__file__).resolve().parent.parent

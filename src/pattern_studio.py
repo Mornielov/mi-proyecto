@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, QSignalBlocker, Signal
 from PySide6.QtGui import QColor
 from src.pattern import Pattern, Song, NoteEvent, create_small_orbits_song
 from src.pattern_player import PatternPlayer
+from src.paths import PROJECTS_DIR
 
 
 class PatternStudio(QWidget):
@@ -40,7 +41,7 @@ class PatternStudio(QWidget):
         self.player = PatternPlayer(audio_engine, sample_bank)
         self.current_pattern = "A"
         self.current_step = None
-        self.project_dir = Path(__file__).resolve().parent.parent / "projects"
+        self.project_dir = PROJECTS_DIR
         self.project_dir.mkdir(parents=True, exist_ok=True)
 
         self.note_order = sorted(
@@ -202,7 +203,7 @@ class PatternStudio(QWidget):
         output_path, _ = QFileDialog.getSaveFileName(
             self,
             "Exportar canción",
-            f"{self.song.title}.wav",
+            str(self.project_dir / f"{self.song.title}.wav"),
             "Archivos WAV (*.wav)"
         )
 

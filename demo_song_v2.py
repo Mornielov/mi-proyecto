@@ -4,6 +4,7 @@ import sys
 from PySide6.QtCore import QCoreApplication, QTimer
 
 from src.audio_engine import AudioEngine
+from src.paths import SAMPLES_DIR
 from src.sample_catalog import load_instrument
 from src.sample_processor import trim_sample
 from src.pattern import create_small_orbits_song
@@ -15,7 +16,7 @@ def main():
     app = QCoreApplication(sys.argv)
 
     # Cargar instrumento.
-    instrument = load_instrument("samples")
+    instrument = load_instrument(SAMPLES_DIR)
 
     # Preparar banco de muestras.
     bank = {}

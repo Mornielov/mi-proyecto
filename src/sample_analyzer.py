@@ -2,7 +2,7 @@
 from pathlib import Path
 import numpy as np
 
-from sample_manager import load_sample
+from src.sample_manager import load_sample
 from src.sample_manager import load_sample
 
 # Nombres de las notas musicales.
