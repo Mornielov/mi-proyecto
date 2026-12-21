@@ -16,8 +16,15 @@ class AudioEngine:
 
     MAX_VOICES = 32
 
+    # Tiempo que tarda el limitador en volver al nivel normal
+    # después de haber bajado la ganancia por un pico.
+    LIMITER_RELEASE_SECONDS = 0.25
+
     def __init__(self):
         self.voices = []
+
+        # Ganancia actual del limitador (1.0 = sin reducción).
+        self._limiter_gain = 1.0
 
         self.sample_rate = None
         self.channels = None
@@ -99,6 +106,7 @@ class AudioEngine:
 
         # Iniciamos o reanudamos el stream si corresponde.
         if not self.paused and not stream.active:
+            self._limiter_gain = 1.0
             stream.start()
 
     def _audio_callback(self, outdata, frames, time, status):
@@ -139,11 +147,54 @@ class AudioEngine:
 
             self.voices = active_voices
 
-            if not self.voices:
-                raise sd.CallbackStop
+            finished = not self.voices
 
-        # Evitamos saturación digital en la salida.
+        self._limit(outdata, frames)
+
+        # Seguridad ante redondeos de coma flotante.
         np.clip(outdata, -1.0, 1.0, out=outdata)
+
+        # Sin voces, el stream se detiene tras este último bloque
+        # (que así también pasa por el limitador).
+        if finished:
+            raise sd.CallbackStop
+
+    def _limit(self, outdata, frames):
+        """
+        Limitador: evita que muchas voces simultáneas saturen la salida.
+
+        Si el bloque supera el máximo digital, baja la ganancia de golpe
+        lo justo para que el pico quede en 1.0 (ataque). Después la va
+        subiendo poco a poco hasta recuperar el nivel normal (liberación).
+        Mientras la mezcla no supere 1.0, no modifica el audio.
+        """
+
+        peak = float(np.max(np.abs(outdata))) if frames else 0.0
+        needed = 1.0 / peak if peak > 1.0 else 1.0
+
+        if needed < self._limiter_gain:
+            # Ataque.
+            outdata *= needed
+            self._limiter_gain = needed
+            return
+
+        # Liberación: la ganancia sube sin pasar de lo que este bloque
+        # permite, para no volver a saturar.
+        sample_rate = self.sample_rate or 44100
+
+        step = frames / (sample_rate * self.LIMITER_RELEASE_SECONDS)
+
+        target = min(needed, self._limiter_gain + step)
+
+        if self._limiter_gain != 1.0 or target != 1.0:
+            outdata *= np.linspace(
+                self._limiter_gain,
+                target,
+                frames,
+                dtype=np.float32
+            )[:, None]
+
+        self._limiter_gain = target
 
     def pause(self):
         """Pausa todas las voces conservando sus posiciones."""
@@ -179,3 +230,4 @@ class AudioEngine:
         self.sample_rate = None
         self.channels = None
         self.paused = False
+        self._limiter_gain = 1.0

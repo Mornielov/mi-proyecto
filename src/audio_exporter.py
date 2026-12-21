@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from src.audio_utils import gate_audio
+from src.audio_utils import gate_audio, normalize_peak
 
 
 def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
@@ -137,6 +137,12 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
 
     output *= volume
 
+    # Si la mezcla supera el máximo digital, se baja el nivel de toda
+    # la canción en lugar de recortar los picos (el recorte distorsiona).
+    # Si no lo supera, el audio queda exactamente igual.
+    normalize_peak(output)
+
+    # Seguridad ante redondeos de coma flotante.
     np.clip(
         output,
         -1.0,

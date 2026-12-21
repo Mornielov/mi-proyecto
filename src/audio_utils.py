@@ -30,3 +30,23 @@ def gate_audio(audio, sample_rate, duration, release=RELEASE_SECONDS):
     )[:, None]
 
     return gated
+
+
+def normalize_peak(audio, ceiling=1.0):
+    """
+    Si el pico supera `ceiling`, baja el nivel de TODO el audio
+    (en el propio array) para que el pico quede justo en `ceiling`.
+
+    Si no lo supera, no toca nada. A diferencia de recortar los picos,
+    no introduce distorsión.
+    """
+
+    if audio.size == 0:
+        return audio
+
+    peak = float(np.max(np.abs(audio)))
+
+    if peak > ceiling:
+        audio *= ceiling / peak
+
+    return audio
