@@ -1,7 +1,11 @@
 
 from pathlib import Path
 
-from src.sample_manager import load_sample
+from src.sample_manager import (
+    PROJECT_CHANNELS,
+    PROJECT_SAMPLE_RATE,
+    load_sample
+)
 from src.sample_analyzer import analyze_sample
 
 def load_instrument(folder_path):
@@ -21,7 +25,11 @@ def load_instrument(folder_path):
 
     for file_path in sorted(folder.glob("*.wav")):
 
-        sample = load_sample(file_path)
+        sample = load_sample(
+            file_path,
+            PROJECT_SAMPLE_RATE,
+            PROJECT_CHANNELS
+        )
         analysis = analyze_sample(sample)
 
         instrument.append({

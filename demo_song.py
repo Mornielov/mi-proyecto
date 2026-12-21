@@ -2,6 +2,7 @@
 import time
 
 from src.audio_engine import AudioEngine
+from src.app_info import APP_NAME
 from src.paths import SAMPLES_DIR
 from src.sample_catalog import load_instrument
 from src.sample_processor import trim_sample
@@ -58,7 +59,7 @@ engine = AudioEngine()
 
 step_duration = 60 / BPM / 2
 
-print("MICELION SOUND LAB")
+print(APP_NAME)
 print("Playing: Pequeñas órbitas")
 print(f"BPM: {BPM}")
 

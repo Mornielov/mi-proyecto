@@ -3,18 +3,23 @@ import sounddevice as sd
 import numpy as np
 import threading
 
-from src.audio_utils import gate_audio
+from src.audio_utils import (
+    MAX_SIMULTANEOUS_VOICES,
+    fade_tail,
+    gate_audio
+)
+from src.sample_manager import convert_sample
 
 
 class AudioEngine:
     """
-    Motor de audio polifónico de MICELION SOUND LAB.
+    Motor de audio polifónico.
 
     Permite reproducir múltiples AudioSample simultáneamente.
     Cada voz mantiene su propia posición de reproducción.
     """
 
-    MAX_VOICES = 32
+    MAX_VOICES = MAX_SIMULTANEOUS_VOICES
 
     # Tiempo que tarda el limitador en volver al nivel normal
     # después de haber bajado la ganancia por un pico.
@@ -33,7 +38,27 @@ class AudioEngine:
         self.paused = False
         self.volume = 1.0
 
+        # Hay DOS bloqueos, con funciones distintas:
+        #
+        # _stream_lock protege el ciclo de vida del stream: crearlo,
+        # arrancarlo, pausarlo y cerrarlo (trigger, pause, resume, stop).
+        # Sin él, un hilo podía cerrar el stream justo antes de que otro
+        # lo arrancara, o dejarlo en None entre comprobar y usarlo. Es
+        # reentrante para que play() pueda llamar a stop() y trigger().
+        #
+        # _lock protege las voces y el formato, que también lee el
+        # callback de audio. El callback solo toma este, y se mantiene
+        # muy breve: PortAudio espera a que termine el callback al parar
+        # el stream, así que nunca se llama a stream.start/stop/close
+        # con _lock tomado (sería un interbloqueo).
+        #
+        # Orden: si se necesitan los dos, primero _stream_lock y después
+        # _lock, nunca al revés.
+        self._stream_lock = threading.RLock()
         self._lock = threading.Lock()
+
+        # Samples ya convertidos al formato del stream (ver _match_format).
+        self._converted = {}
 
     def set_volume(self, volume):
         self.volume = max(0.0, min(1.0, float(volume)))
@@ -43,8 +68,11 @@ class AudioEngine:
         Reproduce un sample individual.
         Sustituye las voces que estuvieran sonando.
         """
-        self.stop()
-        self.trigger(sample)
+
+        # Todo junto, para que otro hilo no pueda colarse entre medias.
+        with self._stream_lock:
+            self.stop()
+            self.trigger(sample)
 
     def trigger(self, sample, velocity=1.0, duration=None):
         """
@@ -56,7 +84,17 @@ class AudioEngine:
                   Con None, el sample suena completo.
         """
 
+        with self._stream_lock:
+            self._trigger_locked(sample, velocity, duration)
+
+    def _trigger_locked(self, sample, velocity, duration):
+        """Cuerpo de trigger(); se llama con _stream_lock tomado."""
+
         velocity = max(0.0, min(1.0, float(velocity)))
+
+        # Si el sample no tiene el formato del stream, se convierte aquí,
+        # fuera del bloqueo, para no frenar el callback de audio.
+        sample = self._match_format(sample)
 
         audio = sample.audio.astype(np.float32, copy=False)
 
@@ -69,7 +107,9 @@ class AudioEngine:
 
         with self._lock:
 
-            # Comprobamos compatibilidad de formato.
+            # Red de seguridad: _match_format ya adaptó el sample, pero el
+            # stream pudo cambiar de formato entre esa llamada y este punto
+            # (por ejemplo, si otro hilo llamó a stop()).
             if self.stream is not None:
                 if sample.sample_rate != self.sample_rate:
                     raise ValueError(
@@ -92,14 +132,30 @@ class AudioEngine:
                     callback=self._audio_callback
                 )
 
-            # Si alcanzamos el límite, eliminamos la voz más antigua.
-            if len(self.voices) >= self.MAX_VOICES:
-                self.voices.pop(0)
+            # Si alcanzamos el límite, la voz más antigua se apaga con un
+            # fundido corto (cortarla en seco haría "clic"). Las voces que
+            # ya se están apagando no cuentan para el límite.
+            sounding = [
+                voice for voice in self.voices
+                if not voice["fading"]
+            ]
+
+            if len(sounding) >= self.MAX_VOICES:
+                oldest = sounding[0]
+
+                oldest["audio"] = fade_tail(
+                    oldest["audio"],
+                    oldest["position"],
+                    self.sample_rate
+                )
+                oldest["position"] = 0
+                oldest["fading"] = True
 
             self.voices.append({
                 "audio": audio,
                 "position": 0,
-                "gain": velocity
+                "gain": velocity,
+                "fading": False
             })
 
             stream = self.stream
@@ -108,6 +164,39 @@ class AudioEngine:
         if not self.paused and not stream.active:
             self._limiter_gain = 1.0
             stream.start()
+
+    def _match_format(self, sample):
+        """
+        Devuelve el sample en el formato del stream abierto.
+
+        Si todavía no hay stream, este sample define el formato. Si tiene
+        otra frecuencia o número de canales, se convierte (y se recuerda
+        el resultado, para no repetir la conversión en cada nota).
+        """
+
+        with self._lock:
+            rate, channels = self.sample_rate, self.channels
+
+        if rate is None:
+            return sample
+
+        if sample.sample_rate == rate and sample.channels == channels:
+            return sample
+
+        key = (id(sample), rate, channels)
+
+        cached = self._converted.get(key)
+
+        # Se guarda también el sample original: así su id no se reutiliza
+        # por otro objeto mientras la entrada siga en la caché.
+        if cached is not None and cached[0] is sample:
+            return cached[1]
+
+        converted = convert_sample(sample, rate, channels)
+
+        self._converted[key] = (sample, converted)
+
+        return converted
 
     def _audio_callback(self, outdata, frames, time, status):
         """
@@ -199,35 +288,45 @@ class AudioEngine:
     def pause(self):
         """Pausa todas las voces conservando sus posiciones."""
 
-        if self.stream is not None and self.stream.active:
-            self.stream.stop()
-            self.paused = True
+        with self._stream_lock:
+            stream = self.stream
+
+            if stream is not None and stream.active:
+                stream.stop()
+                self.paused = True
 
     def resume(self):
         """Reanuda todas las voces."""
 
-        if self.stream is not None and self.paused:
-            self.stream.start()
-            self.paused = False
+        with self._stream_lock:
+            stream = self.stream
+
+            if stream is not None and self.paused:
+                stream.start()
+                self.paused = False
 
     def stop(self):
         """Detiene todas las voces y libera el stream."""
 
-        if self.stream is not None:
+        with self._stream_lock:
+            stream = self.stream
 
-            try:
-                self.stream.stop()
-                self.stream.close()
+            if stream is not None:
 
-            except sd.PortAudioError:
-                pass
+                try:
+                    stream.stop()
+                    stream.close()
 
-            self.stream = None
+                except sd.PortAudioError:
+                    pass
 
-        with self._lock:
-            self.voices.clear()
+            # El estado se limpia con el stream ya parado, así que el
+            # callback no puede estar ejecutándose a la vez.
+            with self._lock:
+                self.stream = None
+                self.voices.clear()
+                self.sample_rate = None
+                self.channels = None
+                self._limiter_gain = 1.0
 
-        self.sample_rate = None
-        self.channels = None
-        self.paused = False
-        self._limiter_gain = 1.0
+            self.paused = False

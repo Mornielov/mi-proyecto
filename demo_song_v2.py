@@ -3,6 +3,7 @@ import sys
 
 from PySide6.QtCore import QCoreApplication, QTimer
 
+from src.app_info import APP_NAME
 from src.audio_engine import AudioEngine
 from src.paths import SAMPLES_DIR
 from src.sample_catalog import load_instrument
@@ -54,7 +55,7 @@ def main():
         lambda: QTimer.singleShot(1800, app.quit)
     )
 
-    print("MICELION SOUND LAB")
+    print(APP_NAME)
     print(f"Playing: {song.title}")
     print(f"BPM: {song.bpm}")
     print(f"Compases: {len(song.arrangement)}")

@@ -1,0 +1,65 @@
+# Historial de cambios
+
+La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
+un conjunto de cambios, y cada subida se anota aquí.
+
+## 0.4.0
+
+- Nuevo nombre provisional, **Mi Sound Lab**, definido en una sola
+  constante (`APP_NAME`) para poder cambiarlo en un único sitio.
+- La versión (`APP_VERSION`) también vive en `src/app_info.py`. Antes
+  el README decía v0.1 y la ventana v0.2.
+- README actualizado, con instrucciones para ejecutar el proyecto.
+- Pattern Studio: se quita una llamada repetida a `setItem` en `refresh_grid`
+  que Qt rechazaba y generaba 88 avisos por consola en cada refresco.
+- Patrones: `events` pasa a ser la única fuente de verdad de lo que suena
+  y `steps` queda solo como vista para la cuadrícula. Antes, vaciar
+  `events` sin actualizar `steps` (por ejemplo con `clear_notes()`) hacía
+  sonar de nuevo las notas antiguas. El audio de los proyectos existentes
+  no cambia.
+- Reproductor: el reloj cuenta hasta plazos absolutos en lugar de repetir
+  un intervalo en milisegundos enteros. A 101 bpm el último de 48 ticks
+  llegaba 24 ms tarde porque el redondeo se acumulaba; ahora llega a
+  menos de 1 ms. Pausar y reanudar conservan el tiempo que faltaba para
+  el siguiente tick, y si la aplicación se bloquea más de 2 ticks el
+  reproductor continúa desde ese momento, sin tocar todo de golpe.
+  Sigue usando el reloj de la aplicación y no el de la tarjeta de sonido,
+  así que pueden quedar pocos milisegundos de variación entre ticks.
+- El límite de 32 voces simultáneas se aplica también al exportar, de
+  modo que el motor y el exportador producen la misma mezcla. La voz
+  más antigua se apaga con un fundido de 30 ms; antes el motor la
+  cortaba en seco y se oía un clic.
+- Samples de cualquier formato: al cargar un sample (el instrumento o uno
+  importado a mano) se lleva a 44,1 kHz estéreo, que es el formato de los
+  samples incluidos. Antes, uno de otra frecuencia o mono hacía fallar el
+  motor o la exportación con un error. El motor y el exportador también
+  convierten por sí mismos si reciben un sample en otro formato.
+  Solo se admite cambiar de o a mono; otras combinaciones, como 5.1 a
+  estéreo, dan un error claro.
+- Nueva dependencia, `soxr`, para remuestrear con alta calidad. Si no
+  está instalada la aplicación sigue funcionando con una interpolación
+  más sencilla y de menor calidad. Hay que ejecutar de nuevo
+  `pip install -r requirements.txt`.
+- Motor de audio seguro entre hilos: arrancar, pausar y cerrar el stream
+  tiene su propio bloqueo, separado del que usa el callback de audio.
+  Antes, un `stop()` simultáneo a un `trigger()` desde otro hilo podía
+  dejar un stream abierto con el formato borrado, y todos los disparos
+  siguientes fallaban hasta el siguiente `stop()`. Hoy la interfaz usa
+  un solo hilo, así que no se daba en la práctica; es una protección
+  para cuando se añadan hilos.
+
+## 0.3.0
+
+Audio y rutas (PR #1).
+
+- Todos los imports usan el prefijo `src.`, así que el proyecto funciona
+  desde una terminal y no solo desde el IDE.
+- Rutas portables (`src/paths.py`) y limpieza de rutas personales.
+- Pausa y reanudar sin cortar las voces ni repetir notas.
+- La `velocity` de cada nota se aplica al reproducir y al exportar. La
+  duración es opcional (`gate_by_duration`).
+- Antisaturación: normalización al exportar y limitador en tiempo real.
+
+## 0.2.0 y anteriores
+
+Anteriores a este registro.
