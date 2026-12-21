@@ -394,8 +394,6 @@ class PatternStudio(QWidget):
                         self.grid.itemDelegate()
                     )
 
-                self.grid.setItem(row, col, item)
-
     def edit_step(self, row, column):
         if row >= len(self.note_order):
             return

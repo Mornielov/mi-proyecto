@@ -10,6 +10,8 @@ un conjunto de cambios, y cada subida se anota aquí.
 - La versión (`APP_VERSION`) también vive en `src/app_info.py`. Antes
   el README decía v0.1 y la ventana v0.2.
 - README actualizado, con instrucciones para ejecutar el proyecto.
+- Pattern Studio: se quita una llamada repetida a `setItem` en `refresh_grid`
+  que Qt rechazaba y generaba 88 avisos por consola en cada refresco.
 
 ## 0.3.0
 
