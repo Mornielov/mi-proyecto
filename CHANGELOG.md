@@ -40,6 +40,13 @@ un conjunto de cambios, y cada subida se anota aquí.
   está instalada la aplicación sigue funcionando con una interpolación
   más sencilla y de menor calidad. Hay que ejecutar de nuevo
   `pip install -r requirements.txt`.
+- Motor de audio seguro entre hilos: arrancar, pausar y cerrar el stream
+  tiene su propio bloqueo, separado del que usa el callback de audio.
+  Antes, un `stop()` simultáneo a un `trigger()` desde otro hilo podía
+  dejar un stream abierto con el formato borrado, y todos los disparos
+  siguientes fallaban hasta el siguiente `stop()`. Hoy la interfaz usa
+  un solo hilo, así que no se daba en la práctica; es una protección
+  para cuando se añadan hilos.
 
 ## 0.3.0
 

@@ -38,6 +38,23 @@ class AudioEngine:
         self.paused = False
         self.volume = 1.0
 
+        # Hay DOS bloqueos, con funciones distintas:
+        #
+        # _stream_lock protege el ciclo de vida del stream: crearlo,
+        # arrancarlo, pausarlo y cerrarlo (trigger, pause, resume, stop).
+        # Sin él, un hilo podía cerrar el stream justo antes de que otro
+        # lo arrancara, o dejarlo en None entre comprobar y usarlo. Es
+        # reentrante para que play() pueda llamar a stop() y trigger().
+        #
+        # _lock protege las voces y el formato, que también lee el
+        # callback de audio. El callback solo toma este, y se mantiene
+        # muy breve: PortAudio espera a que termine el callback al parar
+        # el stream, así que nunca se llama a stream.start/stop/close
+        # con _lock tomado (sería un interbloqueo).
+        #
+        # Orden: si se necesitan los dos, primero _stream_lock y después
+        # _lock, nunca al revés.
+        self._stream_lock = threading.RLock()
         self._lock = threading.Lock()
 
         # Samples ya convertidos al formato del stream (ver _match_format).
@@ -51,8 +68,11 @@ class AudioEngine:
         Reproduce un sample individual.
         Sustituye las voces que estuvieran sonando.
         """
-        self.stop()
-        self.trigger(sample)
+
+        # Todo junto, para que otro hilo no pueda colarse entre medias.
+        with self._stream_lock:
+            self.stop()
+            self.trigger(sample)
 
     def trigger(self, sample, velocity=1.0, duration=None):
         """
@@ -63,6 +83,12 @@ class AudioEngine:
                   a esa duración con un fundido final corto.
                   Con None, el sample suena completo.
         """
+
+        with self._stream_lock:
+            self._trigger_locked(sample, velocity, duration)
+
+    def _trigger_locked(self, sample, velocity, duration):
+        """Cuerpo de trigger(); se llama con _stream_lock tomado."""
 
         velocity = max(0.0, min(1.0, float(velocity)))
 
@@ -262,35 +288,45 @@ class AudioEngine:
     def pause(self):
         """Pausa todas las voces conservando sus posiciones."""
 
-        if self.stream is not None and self.stream.active:
-            self.stream.stop()
-            self.paused = True
+        with self._stream_lock:
+            stream = self.stream
+
+            if stream is not None and stream.active:
+                stream.stop()
+                self.paused = True
 
     def resume(self):
         """Reanuda todas las voces."""
 
-        if self.stream is not None and self.paused:
-            self.stream.start()
-            self.paused = False
+        with self._stream_lock:
+            stream = self.stream
+
+            if stream is not None and self.paused:
+                stream.start()
+                self.paused = False
 
     def stop(self):
         """Detiene todas las voces y libera el stream."""
 
-        if self.stream is not None:
+        with self._stream_lock:
+            stream = self.stream
 
-            try:
-                self.stream.stop()
-                self.stream.close()
+            if stream is not None:
 
-            except sd.PortAudioError:
-                pass
+                try:
+                    stream.stop()
+                    stream.close()
 
-            self.stream = None
+                except sd.PortAudioError:
+                    pass
 
-        with self._lock:
-            self.voices.clear()
+            # El estado se limpia con el stream ya parado, así que el
+            # callback no puede estar ejecutándose a la vez.
+            with self._lock:
+                self.stream = None
+                self.voices.clear()
+                self.sample_rate = None
+                self.channels = None
+                self._limiter_gain = 1.0
 
-        self.sample_rate = None
-        self.channels = None
-        self.paused = False
-        self._limiter_gain = 1.0
+            self.paused = False
