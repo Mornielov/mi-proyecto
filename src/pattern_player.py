@@ -94,37 +94,24 @@ class PatternPlayer(QObject):
 
         self.step_index = self.tick_index // 2
 
-        # Reproducción mediante eventos del Piano Roll.
-        if pattern.events:
-            for event in pattern.events:
-                if event.start != self.tick_index:
-                    continue
+        # Solo se leen los eventos: son la única fuente de verdad del
+        # patrón (ver Pattern). Los patrones antiguos, que solo tenían
+        # steps, ya se convirtieron en eventos al crearse.
+        for event in pattern.events:
+            if event.start != self.tick_index:
+                continue
 
-                sample = self.sample_bank.get(event.note)
+            sample = self.sample_bank.get(event.note)
 
-                if sample is None:
-                    print(f"Nota no encontrada: {event.note}")
-                    continue
+            if sample is None:
+                print(f"Nota no encontrada: {event.note}")
+                continue
 
-                self.audio_engine.trigger(
-                    sample,
-                    velocity=event.velocity,
-                    duration=self._event_seconds(event)
-                )
-
-        # Compatibilidad con patrones antiguos que solo tienen steps.
-        else:
-            if self.tick_index % 2 == 0:
-                notes = pattern.steps[self.step_index]
-
-                for note in notes:
-                    sample = self.sample_bank.get(note)
-
-                    if sample is None:
-                        print(f"Nota no encontrada: {note}")
-                        continue
-
-                    self.audio_engine.trigger(sample)
+            self.audio_engine.trigger(
+                sample,
+                velocity=event.velocity,
+                duration=self._event_seconds(event)
+            )
 
         self.position_changed.emit(
             self.arrangement_index,

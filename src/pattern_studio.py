@@ -30,13 +30,9 @@ class PatternStudio(QWidget):
         self.sample_bank = sample_bank
         self.song = create_small_orbits_song()
 
-        # Convertimos los pasos existentes en eventos de dos unidades.
+        # Pattern ya convierte los pasos antiguos en eventos al crearse;
+        # aquí solo hace falta dejar la cuadrícula en sintonía con ellos.
         for pattern in self.song.patterns.values():
-            if not pattern.events:
-                for step_index, step_notes in enumerate(pattern.steps):
-                    for note in step_notes:
-                        pattern.add_note(note, step_index * 2, 2, 1.0)
-
             self.sync_steps_from_events(pattern, refresh=False)
 
         self.player = PatternPlayer(audio_engine, sample_bank)
@@ -811,16 +807,20 @@ class PatternStudio(QWidget):
                         )
                     )
 
+            # En versión 2, los eventos son la fuente principal y los pasos
+            # se calculan a partir de ellos (más abajo). Se crean vacíos
+            # para que Pattern no los convierta de nuevo en eventos.
             pattern = Pattern(
                 name=name,
-                steps=clean_steps,
+                steps=(
+                    [[] for _ in clean_steps]
+                    if version == 2
+                    else clean_steps
+                ),
                 events=events
             )
 
-            # En versión 2, los eventos son la fuente principal.
             if version == 2:
-                pattern.steps = [[] for _ in clean_steps]
-
                 for event in events:
                     event_end = event.start + event.duration
 

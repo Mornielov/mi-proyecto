@@ -12,6 +12,11 @@ un conjunto de cambios, y cada subida se anota aquí.
 - README actualizado, con instrucciones para ejecutar el proyecto.
 - Pattern Studio: se quita una llamada repetida a `setItem` en `refresh_grid`
   que Qt rechazaba y generaba 88 avisos por consola en cada refresco.
+- Patrones: `events` pasa a ser la única fuente de verdad de lo que suena
+  y `steps` queda solo como vista para la cuadrícula. Antes, vaciar
+  `events` sin actualizar `steps` (por ejemplo con `clear_notes()`) hacía
+  sonar de nuevo las notas antiguas. El audio de los proyectos existentes
+  no cambia.
 
 ## 0.3.0
 

@@ -32,19 +32,55 @@ class NoteEvent:
             raise ValueError("La velocidad debe estar entre 0.0 y 1.0.")
 
 
+# Cada paso de la cuadrícula equivale a dos unidades del Piano Roll
+# (semicorcheas).
+UNITS_PER_STEP = 2
+
+
+def events_from_steps(steps):
+    """
+    Convierte una lista de pasos (cada uno con sus notas) en eventos.
+
+    Cada nota dura un paso completo y suena a intensidad máxima, que es
+    lo que significaba el formato antiguo.
+    """
+
+    return [
+        NoteEvent(note, step_index * UNITS_PER_STEP, UNITS_PER_STEP, 1.0)
+        for step_index, notes in enumerate(steps)
+        for note in notes
+    ]
+
+
 @dataclass
 class Pattern:
     """
     Un patrón musical.
 
-    steps conserva el sistema del secuenciador actual.
-    events permite representar notas con posición y duración
-    independientes para el futuro Piano Roll.
+    events es la ÚNICA fuente de verdad de lo que suena: cada nota con
+    su posición, duración e intensidad.
+
+    steps es solo una vista de esas mismas notas, agrupadas por paso, que
+    usa la cuadrícula de Pattern Studio. Quien modifique events debe
+    volver a calcularla (ver PatternStudio.sync_steps_from_events), pero
+    el audio no depende de ella: el reproductor y el exportador solo
+    leen events.
+
+    Por qué: antes el audio elegía entre events y steps según si events
+    estaba vacío. Así, vaciar events sin actualizar steps (por ejemplo
+    con clear_notes) hacía que volvieran a sonar las notas antiguas.
     """
 
     name: str
     steps: list[list[str]]
     events: list[NoteEvent] = field(default_factory=list)
+
+    def __post_init__(self):
+        # Formato antiguo: un patrón creado solo con steps se convierte
+        # en eventos una vez, aquí. A partir de ese momento events manda,
+        # también cuando se quede vacío.
+        if not self.events:
+            self.events = events_from_steps(self.steps)
 
     def add_note(
         self,

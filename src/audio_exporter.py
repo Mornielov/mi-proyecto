@@ -37,47 +37,29 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
             arrangement_index * pattern_duration
         )
 
-        if pattern.events:
+        # Solo se leen los eventos: son la única fuente de verdad del
+        # patrón (ver Pattern).
+        for event in pattern.events:
 
-            for event in pattern.events:
+            sample = sample_bank.get(event.note)
 
-                sample = sample_bank.get(event.note)
+            if sample is None:
+                continue
 
-                if sample is None:
-                    continue
+            event_time = (
+                pattern_start
+                + event.start * song.step_duration / 2
+            )
 
-                event_time = (
-                    pattern_start
-                    + event.start * song.step_duration / 2
-                )
+            if gate_by_duration:
+                # Una unidad de duración equivale a una semicorchea.
+                duration = event.duration * song.step_duration / 2
+            else:
+                duration = None
 
-                if gate_by_duration:
-                    # Una unidad de duración equivale a una semicorchea.
-                    duration = event.duration * song.step_duration / 2
-                else:
-                    duration = None
-
-                timeline.append(
-                    (event_time, sample, event.velocity, duration)
-                )
-
-        else:
-
-            for step_index, notes in enumerate(pattern.steps):
-
-                event_time = (
-                    pattern_start
-                    + step_index * song.step_duration
-                )
-
-                for note in notes:
-
-                    sample = sample_bank.get(note)
-
-                    if sample is not None:
-                        timeline.append(
-                            (event_time, sample, 1.0, None)
-                        )
+            timeline.append(
+                (event_time, sample, event.velocity, duration)
+            )
 
     if not timeline:
         raise ValueError(
