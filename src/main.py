@@ -18,7 +18,11 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 from src.pattern_studio import PatternStudio
-from src.sample_manager import load_sample
+from src.sample_manager import (
+    PROJECT_CHANNELS,
+    PROJECT_SAMPLE_RATE,
+    load_sample
+)
 from src.sample_processor import trim_sample
 from src.waveform import WaveformWidget
 from src.audio_engine import AudioEngine
@@ -320,7 +324,13 @@ class SoundLab(QMainWindow):
 
             self.audio_engine.stop()
 
-            sample = load_sample(file_path)
+            # Se lleva al formato interno para que encaje con el motor
+            # y con el resto de samples, tenga el formato que tenga.
+            sample = load_sample(
+                file_path,
+                PROJECT_SAMPLE_RATE,
+                PROJECT_CHANNELS
+            )
 
             # Añadimos el sample a nuestra biblioteca.
             self.samples.append(sample)

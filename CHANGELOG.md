@@ -29,6 +29,17 @@ un conjunto de cambios, y cada subida se anota aquí.
   modo que el motor y el exportador producen la misma mezcla. La voz
   más antigua se apaga con un fundido de 30 ms; antes el motor la
   cortaba en seco y se oía un clic.
+- Samples de cualquier formato: al cargar un sample (el instrumento o uno
+  importado a mano) se lleva a 44,1 kHz estéreo, que es el formato de los
+  samples incluidos. Antes, uno de otra frecuencia o mono hacía fallar el
+  motor o la exportación con un error. El motor y el exportador también
+  convierten por sí mismos si reciben un sample en otro formato.
+  Solo se admite cambiar de o a mono; otras combinaciones, como 5.1 a
+  estéreo, dan un error claro.
+- Nueva dependencia, `soxr`, para remuestrear con alta calidad. Si no
+  está instalada la aplicación sigue funcionando con una interpolación
+  más sencilla y de menor calidad. Hay que ejecutar de nuevo
+  `pip install -r requirements.txt`.
 
 ## 0.3.0
 

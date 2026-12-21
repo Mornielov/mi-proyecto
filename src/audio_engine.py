@@ -8,6 +8,7 @@ from src.audio_utils import (
     fade_tail,
     gate_audio
 )
+from src.sample_manager import convert_sample
 
 
 class AudioEngine:
@@ -39,6 +40,9 @@ class AudioEngine:
 
         self._lock = threading.Lock()
 
+        # Samples ya convertidos al formato del stream (ver _match_format).
+        self._converted = {}
+
     def set_volume(self, volume):
         self.volume = max(0.0, min(1.0, float(volume)))
 
@@ -62,6 +66,10 @@ class AudioEngine:
 
         velocity = max(0.0, min(1.0, float(velocity)))
 
+        # Si el sample no tiene el formato del stream, se convierte aquí,
+        # fuera del bloqueo, para no frenar el callback de audio.
+        sample = self._match_format(sample)
+
         audio = sample.audio.astype(np.float32, copy=False)
 
         if duration is not None:
@@ -73,7 +81,9 @@ class AudioEngine:
 
         with self._lock:
 
-            # Comprobamos compatibilidad de formato.
+            # Red de seguridad: _match_format ya adaptó el sample, pero el
+            # stream pudo cambiar de formato entre esa llamada y este punto
+            # (por ejemplo, si otro hilo llamó a stop()).
             if self.stream is not None:
                 if sample.sample_rate != self.sample_rate:
                     raise ValueError(
@@ -128,6 +138,39 @@ class AudioEngine:
         if not self.paused and not stream.active:
             self._limiter_gain = 1.0
             stream.start()
+
+    def _match_format(self, sample):
+        """
+        Devuelve el sample en el formato del stream abierto.
+
+        Si todavía no hay stream, este sample define el formato. Si tiene
+        otra frecuencia o número de canales, se convierte (y se recuerda
+        el resultado, para no repetir la conversión en cada nota).
+        """
+
+        with self._lock:
+            rate, channels = self.sample_rate, self.channels
+
+        if rate is None:
+            return sample
+
+        if sample.sample_rate == rate and sample.channels == channels:
+            return sample
+
+        key = (id(sample), rate, channels)
+
+        cached = self._converted.get(key)
+
+        # Se guarda también el sample original: así su id no se reutiliza
+        # por otro objeto mientras la entrada siga en la caché.
+        if cached is not None and cached[0] is sample:
+            return cached[1]
+
+        converted = convert_sample(sample, rate, channels)
+
+        self._converted[key] = (sample, converted)
+
+        return converted
 
     def _audio_callback(self, outdata, frames, time, status):
         """

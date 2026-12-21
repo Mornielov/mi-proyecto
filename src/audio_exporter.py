@@ -9,6 +9,7 @@ from src.audio_utils import (
     gate_audio,
     normalize_peak
 )
+from src.sample_manager import convert_sample
 
 
 def _limit_voices(voices, sample_rate):
@@ -115,26 +116,28 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
 
     timeline.sort(key=lambda item: item[0])
 
+    # El primer sample define el formato de la mezcla; los que tengan otra
+    # frecuencia o número de canales se convierten (una vez por sample).
     first_sample = timeline[0][1]
-
 
     sample_rate = first_sample.sample_rate
     channels = first_sample.channels
+
+    converted = {}
 
     # Preparamos cada nota: posición de inicio y audio ya recortado.
     prepared = []
 
     for event_time, sample, velocity, duration in timeline:
 
-        if sample.sample_rate != sample_rate:
-            raise ValueError(
-                "Los samples tienen distintas frecuencias."
+        if id(sample) not in converted:
+            converted[id(sample)] = convert_sample(
+                sample,
+                sample_rate,
+                channels
             )
 
-        if sample.channels != channels:
-            raise ValueError(
-                "Los samples tienen distinto número de canales."
-            )
+        sample = converted[id(sample)]
 
         audio = np.asarray(
             sample.audio,
