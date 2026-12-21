@@ -8,7 +8,7 @@ from src.audio_utils import gate_audio
 
 class AudioEngine:
     """
-    Motor de audio polifónico de MICELION SOUND LAB.
+    Motor de audio polifónico.
 
     Permite reproducir múltiples AudioSample simultáneamente.
     Cada voz mantiene su propia posición de reproducción.

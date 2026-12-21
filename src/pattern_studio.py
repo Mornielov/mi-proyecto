@@ -13,11 +13,12 @@ from PySide6.QtCore import Qt, QSignalBlocker, Signal
 from PySide6.QtGui import QColor
 from src.pattern import Pattern, Song, NoteEvent, create_small_orbits_song
 from src.pattern_player import PatternPlayer
+from src.app_info import APP_NAME
 from src.paths import PROJECTS_DIR
 
 
 class PatternStudio(QWidget):
-    """Editor de patrones y arreglos para MICELION SOUND LAB."""
+    """Editor de patrones y arreglos."""
 
     pattern_changed = Signal(str)
     song_replaced = Signal()
@@ -558,7 +559,7 @@ class PatternStudio(QWidget):
             self,
             "Guardar proyecto",
             str(self.project_dir / "proyecto.json"),
-            "Proyecto MICELION (*.json)"
+            f"Proyecto {APP_NAME} (*.json)"
         )
 
         if not file_path:
@@ -607,7 +608,7 @@ class PatternStudio(QWidget):
             self,
             "Cargar proyecto",
             str(self.project_dir),
-            "Proyecto MICELION (*.json)"
+            f"Proyecto {APP_NAME} (*.json)"
         )
 
         if not file_path:

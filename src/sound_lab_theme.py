@@ -1,5 +1,4 @@
 """
-MICELION SOUND LAB
 Tema visual: 音の森 — El bosque del sonido
 
 Este módulo contiene únicamente estilos.
