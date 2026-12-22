@@ -5,3 +5,5 @@ dist/
 build/
 .env
 .idea/
+
+audio_debug.log

@@ -144,3 +144,84 @@ def test_note_pressed_while_the_stream_drains_is_played(monkeypatch):
         )
 
         engine.stop()
+
+
+def test_stream_stays_running_and_outputs_silence_when_idle(monkeypatch):
+    """
+    Al acabar las notas el stream no se para: sigue abierto y emite
+    silencio, y una nota nueva suena sin tener que reiniciarlo.
+    """
+
+    monkeypatch.setattr(audio_engine, "sd", FakeSoundDevice)
+
+    engine = audio_engine.AudioEngine()
+    engine.trigger(make_sample(0.2))
+
+    stream = engine.stream
+    starts = []
+    original_start = stream.start
+
+    def counting_start():
+        starts.append(1)
+        original_start()
+
+    stream.start = counting_start
+
+    while engine.voices:
+        time.sleep(0.002)
+
+    time.sleep(0.4)
+
+    assert stream.active, "el stream no debe pararse al quedar sin voces"
+
+    block = np.ones((512, 2), np.float32)
+    engine._audio_callback(block, 512, None, None)
+    assert not block.any(), "sin voces tiene que salir silencio"
+
+    engine.trigger(make_sample(0.2))
+    time.sleep(0.05)
+
+    assert starts == [], "no debía hacer falta reiniciar el stream"
+    assert engine.voices
+
+    engine.stop()
+
+
+def test_pause_freezes_voices_and_resume_continues(monkeypatch):
+    monkeypatch.setattr(audio_engine, "sd", FakeSoundDevice)
+
+    engine = audio_engine.AudioEngine()
+    engine.trigger(make_sample(1.0))
+    time.sleep(0.1)
+
+    engine.pause()
+    assert engine.paused
+
+    position = engine.voices[0]["position"]
+    time.sleep(0.2)
+
+    assert engine.voices[0]["position"] == position
+
+    engine.resume()
+    time.sleep(0.1)
+
+    assert not engine.paused
+    assert engine.voices[0]["position"] > position
+
+    engine.stop()
+
+
+def test_pause_with_nothing_playing_does_not_stay_paused(monkeypatch):
+    monkeypatch.setattr(audio_engine, "sd", FakeSoundDevice)
+
+    engine = audio_engine.AudioEngine()
+    engine.trigger(make_sample(0.1))
+
+    while engine.voices:
+        time.sleep(0.002)
+
+    engine.pause()
+
+    assert not engine.paused
+
+    engine.stop()
