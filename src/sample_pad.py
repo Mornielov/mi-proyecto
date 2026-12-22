@@ -1,14 +1,58 @@
-
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QWidget,
+    QApplication,
+    QComboBox,
+    QFrame,
     QGridLayout,
-    QPushButton,
+    QHBoxLayout,
     QLabel,
-    QVBoxLayout
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget
 )
 
 from src.keyboard_map import bind_keys
+from src.sample_catalog import load_instrument
+
+# Orden musical de las notas dentro de una octava.
+NOTE_ORDER = {
+    "C": 0, "Db": 1, "D": 2, "Eb": 3,
+    "E": 4, "F": 5, "Gb": 6, "G": 7,
+    "Ab": 8, "A": 9, "Bb": 10, "B": 11
+}
+
+
+def order_instrument(instrument):
+    """
+    Ordena las notas de grave a agudo.
+
+    Un sample sin nota reconocible (por ejemplo, uno en silencio) no tiene
+    octava ni nombre de nota; se coloca al final en lugar de romper la
+    ordenación, y así no se cuela entre las notas ni les quita letra.
+    Entre dos notas iguales manda la frecuencia medida y luego el nombre
+    del archivo, para que el orden sea siempre el mismo.
+    """
+
+    def sort_key(item):
+        octave = item["octave"]
+        note = NOTE_ORDER.get(item["note"])
+
+        if octave is None or note is None:
+            return (1, 0, 0, item["frequency"], item["name"])
+
+        return (0, octave, note, item["frequency"], item["name"])
+
+    return sorted(instrument, key=sort_key)
+
+
+def note_label(item):
+    """Texto del botón: la nota, o el nombre del archivo si no tiene."""
+
+    if item["octave"] is None or item["note"] not in NOTE_ORDER:
+        return item["name"]
+
+    return f"{item['note']}{item['octave']}"
 
 
 class SamplePad(QWidget):
@@ -20,6 +64,9 @@ class SamplePad(QWidget):
 
     También se toca con el teclado: una letra por nota, repartidas de
     grave a agudo (ver keyboard_map.py).
+
+    Puede tener varios instrumentos (cada uno en su carpeta de samples);
+    un desplegable permite cambiar entre ellos.
     """
 
     # Cuánto se queda "hundido" el botón al tocar con una tecla. Con el
@@ -28,91 +75,211 @@ class SamplePad(QWidget):
     # ver qué nota ha sonado.
     KEY_FLASH_MS = 120
 
-    def __init__(self, instrument, audio_engine, parent=None):
+    BUTTON_STYLE = """
+        QPushButton {
+            background-color: #252e38;
+            color: #36d6c5;
+            border: 2px solid #36d6c5;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        QPushButton:hover {
+            background-color: #354451;
+        }
+
+        QPushButton:pressed {
+            background-color: #36d6c5;
+            color: #171c22;
+        }
+    """
+
+    def __init__(
+        self,
+        instrument,
+        audio_engine,
+        parent=None,
+        *,
+        library=None,
+        current_name=None
+    ):
+        """
+        instrument:   notas del instrumento con el que se abre el pad.
+        library:      {nombre: carpeta} de los instrumentos disponibles
+                      (ver instrument_library.py). Sin él, el pad tiene
+                      un único instrumento y no muestra el desplegable.
+        current_name: nombre, dentro de `library`, del `instrument` dado.
+        """
+
         super().__init__(parent)
 
-        self.instrument = instrument
         self.audio_engine = audio_engine
+
+        self.library = dict(library or {})
+
+        # Los instrumentos ya cargados: analizar los WAV es lo lento, así
+        # que cada uno se hace una sola vez, la primera vez que se elige.
+        self._loaded = {}
+
+        if current_name is not None:
+            self._loaded[current_name] = instrument
+
+        self.current_name = current_name
 
         self.setWindowTitle("STEEL TONGUE PAD")
 
         main_layout = QVBoxLayout(self)
+
+        header = QHBoxLayout()
 
         self.title = QLabel("STEEL TONGUE PAD")
         self.title.setStyleSheet(
             "font-size: 20px; font-weight: bold; color: #36d6c5;"
         )
 
+        header.addWidget(self.title)
+        header.addStretch(1)
+
+        self.instrument_box = QComboBox()
+        self.instrument_box.setToolTip("Instrumento")
+
+        for name in self.library:
+            self.instrument_box.addItem(name)
+
+        # Con un solo instrumento no hay nada que elegir.
+        self.instrument_box.setVisible(len(self.library) > 1)
+
+        if current_name in self.library:
+            self.instrument_box.setCurrentText(current_name)
+
+        header.addWidget(self.instrument_box)
+
         self.status = QLabel("Selecciona una nota para reproducirla")
 
-        main_layout.addWidget(self.title)
+        main_layout.addLayout(header)
         main_layout.addWidget(self.status)
 
-        self.grid = QGridLayout()
+        # Los botones van en un área con scroll: un instrumento con muchas
+        # notas (una guitarra, un ukelele) no cabe en la ventana.
+        self.grid_holder = QWidget()
+        self.grid = QGridLayout(self.grid_holder)
         self.grid.setSpacing(10)
 
-        # Orden musical: de grave a agudo.
-        note_order = {
-            "C": 0, "Db": 1, "D": 2, "Eb": 3,
-            "E": 4, "F": 5, "Gb": 6, "G": 7,
-            "Ab": 8, "A": 9, "Bb": 10, "B": 11
-        }
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(self.grid_holder)
 
-        ordered_instrument = sorted(
-            instrument,
-            key=lambda item: (
-                item["octave"],
-                note_order[item["note"]]
-            )
+        main_layout.addWidget(scroll)
+
+        self.ordered_instrument = []
+        self.buttons = []
+        self.key_labels = []
+        self.key_letters = []
+        self.shortcuts = []
+
+        self._show_instrument(instrument)
+
+        # Se conecta al final para que rellenar el desplegable de arriba
+        # no dispare un cambio de instrumento.
+        self.instrument_box.currentTextChanged.connect(
+            self.select_instrument
         )
 
-        # Se guarda el orden usado: la posición de cada nota en esta lista
-        # es la misma que la de su botón y la de su letra.
-        self.ordered_instrument = ordered_instrument
+    # -----------------------------------------------------
+    # CAMBIO DE INSTRUMENTO
+    # -----------------------------------------------------
+
+    def select_instrument(self, name):
+        """
+        Cambia el instrumento mostrado, cargándolo si hace falta.
+
+        Si la carga falla, se queda el instrumento anterior y se avisa
+        en el texto de estado, en lugar de dejar el pad vacío.
+        """
+
+        if name == self.current_name or name not in self.library:
+            return
+
+        try:
+            instrument = self._loaded.get(name)
+
+            if instrument is None:
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+
+                try:
+                    instrument = load_instrument(self.library[name])
+                finally:
+                    QApplication.restoreOverrideCursor()
+
+                self._loaded[name] = instrument
+
+        except Exception as error:
+            self.status.setText(f"No se pudo cargar {name}: {error}")
+
+            # El desplegable vuelve al instrumento que sigue activo.
+            self.instrument_box.blockSignals(True)
+            self.instrument_box.setCurrentText(self.current_name or "")
+            self.instrument_box.blockSignals(False)
+            return
+
+        self.current_name = name
+        self._show_instrument(instrument)
+
+        self.status.setText(
+            f"{name}: {len(self.ordered_instrument)} notas"
+        )
+
+    def _show_instrument(self, instrument):
+        """
+        Dibuja los botones y las teclas de un instrumento, quitando los
+        del anterior.
+        """
+
+        # Los atajos viejos se desactivan YA: borrarlos (deleteLater) no
+        # es inmediato, y si siguieran activos unos instantes, la misma
+        # letra estaría repetida y Qt no dispararía ninguna de las dos.
+        for shortcut in self.shortcuts:
+            if shortcut is not None:
+                shortcut.setEnabled(False)
+                shortcut.deleteLater()
+
+        for button in self.buttons:
+            self.grid.removeWidget(button)
+            button.deleteLater()
+
+        self.ordered_instrument = order_instrument(instrument)
 
         self.buttons = []
         self.key_labels = []
 
-        for index, item in enumerate(ordered_instrument):
+        # Si dos samples tienen la misma nota (en el ukelele la misma
+        # nota sale en cuerdas distintas) se numeran, para poder
+        # distinguir los botones.
+        seen = {}
 
-            note_name = f"{item['note']}{item['octave']}"
+        for index, item in enumerate(self.ordered_instrument):
 
-            button = QPushButton(note_name)
+            label = note_label(item)
+
+            seen[label] = seen.get(label, 0) + 1
+
+            if seen[label] > 1:
+                label = f"{label} ·{seen[label]}"
+
+            button = QPushButton(label)
             button.setMinimumSize(100, 85)
-
-            button.setStyleSheet("""
-                QPushButton {
-                    background-color: #252e38;
-                    color: #36d6c5;
-                    border: 2px solid #36d6c5;
-                    border-radius: 12px;
-                    font-size: 20px;
-                    font-weight: bold;
-                }
-
-                QPushButton:hover {
-                    background-color: #354451;
-                }
-
-                QPushButton:pressed {
-                    background-color: #36d6c5;
-                    color: #171c22;
-                }
-            """)
+            button.setStyleSheet(self.BUTTON_STYLE)
 
             button.clicked.connect(
                 lambda checked=False, selected=item:
                 self.play_sample(selected)
             )
 
-            row = index // 4
-            column = index % 4
-
-            self.grid.addWidget(button, row, column)
+            self.grid.addWidget(button, index // 4, index % 4)
 
             self.buttons.append(button)
-
-        main_layout.addLayout(self.grid)
 
         # Teclado: la nota número i (de grave a agudo) responde a la
         # letra número i de keyboard_map.
@@ -120,14 +287,18 @@ class SamplePad(QWidget):
             self,
             [
                 lambda index=index: self.press_note(index)
-                for index in range(len(ordered_instrument))
+                for index in range(len(self.ordered_instrument))
             ]
         )
 
-        for button, letter in zip(self.buttons, self.key_letters):
-            self.key_labels.append(self._add_key_badge(button, letter))
+        for button, letter, item in zip(
+            self.buttons, self.key_letters, self.ordered_instrument
+        ):
+            self.key_labels.append(
+                self._add_key_badge(button, letter, item)
+            )
 
-    def _add_key_badge(self, button, letter):
+    def _add_key_badge(self, button, letter, item):
         """
         Dibuja la letra en la esquina del botón y la añade al tooltip.
 
@@ -137,13 +308,15 @@ class SamplePad(QWidget):
         el botón normal que pulsado, donde cambian los colores.
         """
 
-        note_name = button.text()
+        # El tooltip lleva también el archivo: con notas repetidas es la
+        # forma de saber de qué sample se trata.
+        tip = f"{button.text()}  ·  {item['name']}"
 
         if letter is None:
-            button.setToolTip(note_name)
+            button.setToolTip(tip)
             return None
 
-        button.setToolTip(f"{note_name}  ·  tecla {letter.upper()}")
+        button.setToolTip(f"{tip}  ·  tecla {letter.upper()}")
 
         badge = QLabel(letter.upper(), button)
         badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -160,6 +333,10 @@ class SamplePad(QWidget):
         badge.show()
 
         return badge
+
+    # -----------------------------------------------------
+    # REPRODUCCIÓN
+    # -----------------------------------------------------
 
     def press_note(self, index):
         """
@@ -184,8 +361,9 @@ class SamplePad(QWidget):
         """
         Suelta el botón tras el toque corto.
 
-        Si la ventana se cierra durante esos milisegundos el botón ya no
-        existe y Qt lanza RuntimeError al tocarlo; no hay nada que soltar.
+        Si la ventana se cierra durante esos milisegundos, o se cambia de
+        instrumento, el botón ya no existe y Qt lanza RuntimeError al
+        tocarlo; no hay nada que soltar.
         """
 
         try:
@@ -200,10 +378,9 @@ class SamplePad(QWidget):
 
         try:
             self.audio_engine.trigger(item["sample"])
-            note_name = f"{item['note']}{item['octave']}"
 
             self.status.setText(
-                f"Reproduciendo: {note_name}"
+                f"Reproduciendo: {note_label(item)}"
             )
 
         except Exception as error:
