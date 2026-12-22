@@ -3,6 +3,21 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.6.1
+
+- Detección de notas: ahora busca la nota real (la fundamental) y no
+  solo el pico más fuerte del sonido. En instrumentos como el ukelele el
+  pico más fuerte suele ser un armónico, y la nota salía una o dos
+  octavas más aguda de lo que era. Con 20 samples reales de ukelele, antes
+  casi todos salían mal; ahora salen de A3 a E5 como escala cromática sin
+  huecos.
+- El Steel Tongue Drum da exactamente las mismas notas y frecuencias que
+  antes.
+- Nueva clave `fundamental_frequency` en el análisis de un sample;
+  `dominant_frequency` sigue siendo el pico más fuerte.
+- Primeras pruebas con pytest (`tests/test_fundamental.py`), con sonidos
+  generados, sin depender de archivos de samples.
+
 ## 0.6.0
 
 - Varios instrumentos en el pad: cada subcarpeta de `samples/` con WAV

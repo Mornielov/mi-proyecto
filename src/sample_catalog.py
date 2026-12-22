@@ -37,7 +37,7 @@ def load_instrument(folder_path):
             "name": sample.name,
             "note": analysis["note"],
             "octave": analysis["octave"],
-            "frequency": analysis["dominant_frequency"],
+            "frequency": analysis["fundamental_frequency"],
             "cents": analysis["cents"]
         })
 
