@@ -1,4 +1,6 @@
 
+import logging
+import os
 import sys
 
 from PySide6.QtWidgets import (
@@ -30,7 +32,7 @@ from pathlib import Path
 from src.sample_catalog import load_instrument
 from src.instrument_library import discover_instruments
 from src.app_info import APP_NAME, APP_VERSION
-from src.paths import SAMPLES_DIR
+from src.paths import PROJECT_ROOT, SAMPLES_DIR
 from src.sample_pad import SamplePad
 from src.piano_roll import PianoRoll
 from src.sound_lab_theme import apply_sound_lab_theme
@@ -615,7 +617,38 @@ class SoundLab(QMainWindow):
 # PUNTO DE ENTRADA
 # ---------------------------------------------------------
 
+def enable_audio_debug_log():
+    """
+    Escribe en audio_debug.log lo que hace el motor de audio, si se
+    arranca con la variable de entorno MI_SOUND_LAB_DEBUG_AUDIO.
+
+    Sirve para diagnosticar notas que no suenan sin tocar el código: el
+    archivo recoge cada pulsación, cuándo arranca el stream, los avisos de
+    PortAudio y cualquier error del hilo de audio. Sin la variable no se
+    escribe nada.
+    """
+
+    if not os.environ.get("MI_SOUND_LAB_DEBUG_AUDIO"):
+        return
+
+    handler = logging.FileHandler(
+        PROJECT_ROOT / "audio_debug.log",
+        mode="w",
+        encoding="utf-8"
+    )
+
+    handler.setFormatter(
+        logging.Formatter("%(asctime)s.%(msecs)03d  %(message)s", "%H:%M:%S")
+    )
+
+    audio_log = logging.getLogger("mi_sound_lab.audio")
+    audio_log.setLevel(logging.DEBUG)
+    audio_log.addHandler(handler)
+
+
 if __name__ == "__main__":
+
+    enable_audio_debug_log()
 
     app = QApplication(sys.argv)
 

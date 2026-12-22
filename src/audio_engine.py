@@ -1,4 +1,5 @@
 
+import logging
 import sounddevice as sd
 import numpy as np
 import threading
@@ -9,6 +10,11 @@ from src.audio_utils import (
     gate_audio
 )
 from src.sample_manager import convert_sample
+
+
+# Registro para diagnosticar problemas de sonido. No escribe nada hasta
+# que main.py lo activa (ver MI_SOUND_LAB_DEBUG_AUDIO en el README).
+log = logging.getLogger("mi_sound_lab.audio")
 
 
 class AudioEngine:
@@ -37,12 +43,6 @@ class AudioEngine:
         self.stream = None
         self.paused = False
         self.volume = 1.0
-
-        # True desde que el callback ve que ya no quedan voces y pide
-        # parar el stream (CallbackStop), hasta que se reinicia. Ver el
-        # comentario en _trigger_locked: sin esto, una nota pulsada justo
-        # en ese momento se perdía.
-        self._draining = False
 
         # Hay DOS bloqueos, con funciones distintas:
         #
@@ -166,31 +166,31 @@ class AudioEngine:
 
             stream = self.stream
 
-            # Si el callback ya dio por acabadas todas las voces, esta
-            # voz nueva llegó tarde para él (ver más abajo).
-            was_draining = self._draining
-            self._draining = False
+            voices_now = len(self.voices)
+            paused = self.paused
 
-        if self.paused:
-            return
+        log.debug(
+            "trigger %s: voces=%d pausa=%s stream_activo=%s",
+            sample.name, voices_now, paused, stream.active
+        )
 
-        # POR QUÉ SE COMPRUEBA was_draining
-        # ---------------------------------
-        # Cuando se acaban las voces, el callback pide parar el stream
-        # (CallbackStop). Pero el stream sigue "activo" unos milisegundos
-        # más mientras el dispositivo vacía sus buffers. Una nota pulsada
-        # justo en ese intervalo veía stream.active == True, no arrancaba
-        # nada, y el stream terminaba de parar con la nota aún sin tocar:
-        # se quedaba en espera hasta la siguiente pulsación (en el pad,
-        # por ejemplo, la primera nota tras una pausa larga a veces no
-        # sonaba). Por eso, si el stream estaba terminando, se espera a
-        # que pare del todo y se vuelve a arrancar; la voz ya está en la
-        # lista, así que suena desde el principio.
-        if was_draining and stream.active:
-            stream.stop()
-
+        # POR QUÉ EL STREAM NO SE PARA CUANDO NO HAY VOCES
+        # ------------------------------------------------
+        # Antes el callback paraba el stream al quedarse sin voces
+        # (CallbackStop) y cada nota nueva lo arrancaba de nuevo. Ese
+        # arranque y parada continuos son frágiles: PortAudio tarda en
+        # dar el stream por parado, hay carreras entre la pulsación y el
+        # final de la última nota, y según el dispositivo de Windows un
+        # reinicio puede no producir sonido. El resultado eran notas que
+        # no sonaban hasta pulsar Stop. Ahora el stream se abre y arranca
+        # una sola vez, y el callback emite silencio mientras no haya
+        # voces; solo se para en stop().
+        #
+        # Solo hace falta (re)arrancarlo si no está corriendo: la primera
+        # vez, o si el dispositivo lo paró por su cuenta.
         if not stream.active:
             self._limiter_gain = 1.0
+            log.debug("arrancando el stream")
             stream.start()
 
     def _match_format(self, sample):
@@ -229,57 +229,77 @@ class AudioEngine:
     def _audio_callback(self, outdata, frames, time, status):
         """
         Mezcla todas las voces activas en un único bloque.
+
+        Corre en el hilo de audio, que no debe bloquearse ni fallar en
+        silencio: cualquier excepción se anota en el registro antes de
+        propagarse.
         """
+
+        try:
+            self._mix_block(outdata, frames, status)
+
+        except Exception:
+            log.exception("error en el callback de audio")
+            raise
+
+    def _mix_block(self, outdata, frames, status):
+
+        if status:
+            log.debug("estado de PortAudio: %s", status)
 
         outdata.fill(0)
 
         with self._lock:
 
-            active_voices = []
+            # En pausa se emite silencio y las voces no avanzan, así que
+            # al reanudar continúan donde se quedaron.
+            if self.paused:
+                return
 
-            for voice in self.voices:
+            if not self.voices:
+                idle = True
 
-                audio = voice["audio"]
-                position = voice["position"]
+            else:
+                idle = False
 
-                remaining = len(audio) - position
+                active_voices = []
 
-                if remaining <= 0:
-                    continue
+                for voice in self.voices:
 
-                available = min(frames, remaining)
+                    audio = voice["audio"]
+                    position = voice["position"]
 
-                audio_block = audio[
-                    position:position + available
-                ]
+                    remaining = len(audio) - position
 
-                outdata[:available] += (
-                    audio_block * (self.volume * voice["gain"])
-                )
+                    if remaining <= 0:
+                        continue
 
-                voice["position"] += available
+                    available = min(frames, remaining)
 
-                if voice["position"] < len(audio):
-                    active_voices.append(voice)
+                    audio_block = audio[
+                        position:position + available
+                    ]
 
-            self.voices = active_voices
+                    outdata[:available] += (
+                        audio_block * (self.volume * voice["gain"])
+                    )
 
-            finished = not self.voices
+                    voice["position"] += available
 
-            # Se marca dentro del bloqueo para que trigger() lo vea
-            # junto con la lista de voces ya vacía.
-            if finished:
-                self._draining = True
+                    if voice["position"] < len(audio):
+                        active_voices.append(voice)
+
+                self.voices = active_voices
+
+        # Sin voces y con el limitador ya en reposo no hay nada que
+        # limitar: es el caso habitual mientras el stream espera notas.
+        if idle and self._limiter_gain == 1.0:
+            return
 
         self._limit(outdata, frames)
 
         # Seguridad ante redondeos de coma flotante.
         np.clip(outdata, -1.0, 1.0, out=outdata)
-
-        # Sin voces, el stream se detiene tras este último bloque
-        # (que así también pasa por el limitador).
-        if finished:
-            raise sd.CallbackStop
 
     def _limit(self, outdata, frames):
         """
@@ -322,21 +342,20 @@ class AudioEngine:
         """Pausa todas las voces conservando sus posiciones."""
 
         with self._stream_lock:
-            stream = self.stream
-
-            if stream is not None and stream.active:
-                stream.stop()
-                self.paused = True
+            with self._lock:
+                # Solo hay algo que pausar si hay voces sonando; sin
+                # ellas, "pausado" haría que el siguiente Play creyera
+                # que tiene algo que reanudar.
+                if self.stream is not None and self.voices:
+                    self.paused = True
 
     def resume(self):
         """Reanuda todas las voces."""
 
         with self._stream_lock:
-            stream = self.stream
-
-            if stream is not None and self.paused:
-                stream.start()
-                self.paused = False
+            with self._lock:
+                if self.stream is not None and self.paused:
+                    self.paused = False
 
     def stop(self):
         """Detiene todas las voces y libera el stream."""
@@ -361,6 +380,5 @@ class AudioEngine:
                 self.sample_rate = None
                 self.channels = None
                 self._limiter_gain = 1.0
-                self._draining = False
 
             self.paused = False

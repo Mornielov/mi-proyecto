@@ -33,6 +33,19 @@ python -m src.main
 Hay que lanzarlo con `python -m src.main` (y no `python src/main.py`)
 para que los imports `src.…` funcionen.
 
+## Si una nota no suena
+
+El motor puede anotar en `audio_debug.log` lo que hace en cada pulsación.
+En PowerShell:
+
+```
+$env:MI_SOUND_LAB_DEBUG_AUDIO = 1
+python -m src.main
+```
+
+Toca hasta que falle, cierra el programa y revisa o envía `audio_debug.log`.
+Sin esa variable no se escribe nada.
+
 ## Tocar con el teclado
 
 En la pestaña STEEL TONGUE PAD cada nota tiene una letra (se ve en la

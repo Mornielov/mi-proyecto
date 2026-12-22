@@ -3,6 +3,21 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.6.3
+
+- Motor de audio: el stream de salida ya no se para cuando se acaban las
+  notas ni se vuelve a arrancar con cada pulsación. Se abre una vez y
+  emite silencio mientras no hay voces; solo se cierra con Stop. Esa
+  parada y arranque continuos eran la parte más frágil del motor
+  (carreras con el final de la última nota y reinicios que en algunos
+  dispositivos de Windows no producían sonido), y provocaban notas que no
+  sonaban hasta pulsar Stop. La pausa ahora silencia el stream sin
+  pararlo, y al reanudar las notas siguen donde estaban.
+- Registro opcional de diagnóstico: con la variable de entorno
+  `MI_SOUND_LAB_DEBUG_AUDIO=1` el motor escribe `audio_debug.log` (pulsaciones,
+  arranques, avisos de PortAudio y errores del hilo de audio). Ver el
+  README.
+
 ## 0.6.2
 
 - Motor de audio: una nota pulsada justo cuando acababa la anterior podía
