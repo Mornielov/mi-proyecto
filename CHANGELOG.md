@@ -3,6 +3,19 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.6.2
+
+- Motor de audio: una nota pulsada justo cuando acababa la anterior podía
+  no sonar. Al quedarse sin voces, el motor pide parar el stream, pero
+  este sigue activo unos milisegundos vaciando sus buffers; una nota que
+  llegaba en ese intervalo se añadía a la lista pero no arrancaba nada,
+  y esperaba hasta la siguiente pulsación. Ahora, si el stream estaba
+  terminando, se reinicia y la nota suena desde el principio. Pasaba
+  sobre todo al tocar frases con pausas.
+- Prueba automática con pytest (`tests/test_audio_engine.py`) con un
+  stream que imita ese vaciado; falla con el motor anterior y pasa con
+  este.
+
 ## 0.6.1
 
 - Detección de notas: ahora busca la nota real (la fundamental) y no
