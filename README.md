@@ -60,6 +60,9 @@ Crea una carpeta dentro de `samples/` y pon ahí sus WAV (por ejemplo
 es el de la carpeta. La nota de cada WAV se detecta analizando el audio.
 Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 
+Los samples de la armónica se generan por código, sin grabaciones:
+`python -m tools.generar_armonica` los crea de nuevo en `samples/armonica/`.
+
 ## Estructura
 
 - `src/`: código de la aplicación.
@@ -67,3 +70,4 @@ Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 - `projects/`: proyectos guardados (`.json`) y sus exportaciones.
 - `assets/`: imágenes del tema visual.
 - `tests/`: pruebas.
+- `tools/`: scripts auxiliares (por ejemplo, el generador de la armónica).
