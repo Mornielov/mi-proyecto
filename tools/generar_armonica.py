@@ -37,26 +37,19 @@ exactamente los mismos archivos.
 """
 
 import numpy as np
-import soundfile as sf
 
-from src.paths import SAMPLES_DIR
+from tools.sintesis import (
+    MAX_PARTIAL_HZ,
+    SAMPLE_RATE,
+    finish,
+    midi_to_frequency,
+    time_axis,
+    write_instrument
+)
 
-SAMPLE_RATE = 44100
 DURATION = 1.8          # segundos por nota
 LOWEST_MIDI = 60        # C4
 HIGHEST_MIDI = 84       # C6
-
-# Los nombres usan bemoles, igual que el analizador de samples.
-NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
-
-
-def midi_to_frequency(midi):
-    """Afinación estándar, A4 = 440 Hz."""
-    return 440.0 * 2 ** ((midi - 69) / 12)
-
-
-def note_name(midi):
-    return f"{NAMES[midi % 12]}{midi // 12 - 1}"
 
 
 def reed(frequency, t, rng, detune_cents):
@@ -75,7 +68,7 @@ def reed(frequency, t, rng, detune_cents):
     signal = np.zeros_like(t)
 
     n = 1
-    while n * frequency < 16000:
+    while n * frequency < MAX_PARTIAL_HZ:
         # Caída natural de una onda de diente de sierra.
         amplitude = n ** -1.05
 
@@ -145,7 +138,7 @@ def make_note(midi):
     # Semilla fija por nota: mismo resultado en cada ejecución.
     rng = np.random.default_rng(midi)
 
-    t = np.arange(int(SAMPLE_RATE * DURATION)) / SAMPLE_RATE
+    t = time_axis(DURATION)
 
     # Dos lengüetas desafinadas entre sí, centradas en la nota para que
     # la afinación media sea la exacta.
@@ -157,29 +150,18 @@ def make_note(midi):
     audio = audio * envelope(t)
     audio = audio + breath_noise(t, rng) * envelope(t) ** 0.5
 
-    # Misma sonoridad en todas las notas: sin esto las graves, que
-    # tienen más energía en armónicos, sonarían más fuertes que las agudas.
-    rms = np.sqrt(np.mean(audio ** 2))
-    audio = audio * (0.16 / rms)
-
-    peak = np.max(np.abs(audio))
-
-    if peak > 0.8:
-        audio = audio * (0.8 / peak)
-
-    return audio.astype(np.float32)
+    return finish(audio)
 
 
 def main():
-    folder = SAMPLES_DIR / "armonica"
-    folder.mkdir(parents=True, exist_ok=True)
-
-    for midi in range(LOWEST_MIDI, HIGHEST_MIDI + 1):
-        path = folder / f"Armonica_{note_name(midi)}.wav"
-
-        sf.write(path, make_note(midi), SAMPLE_RATE, subtype="PCM_16")
-
-    print(f"{HIGHEST_MIDI - LOWEST_MIDI + 1} notas en {folder}")
+    write_instrument(
+        folder_name="armonica",
+        display_name="Armónica",
+        file_prefix="Armonica",
+        first_midi=LOWEST_MIDI,
+        last_midi=HIGHEST_MIDI,
+        make_note=make_note
+    )
 
 
 if __name__ == "__main__":

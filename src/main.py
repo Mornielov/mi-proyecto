@@ -255,7 +255,7 @@ class SoundLab(QMainWindow):
         main_layout.addWidget(player_frame)
 
         # -------------------------------------------------
-        # STEEL TONGUE PAD
+        # INSTRUMENTOS
         # -------------------------------------------------
         # Instrumentos disponibles (uno por carpeta de samples). Solo el
         # primero se carga ahora; los demás, al elegirlos en el pad.
@@ -286,9 +286,11 @@ class SoundLab(QMainWindow):
             current_name=default_name
         )
 
+        # La pestaña no lleva el nombre de un instrumento concreto porque
+        # contiene todos los que haya en samples/ (se elige dentro).
         self.tabs.addTab(
             self.sample_pad,
-            "STEEL TONGUE PAD"
+            "INSTRUMENTOS"
         )
 
         # -------------------------------------------------

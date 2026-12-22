@@ -3,6 +3,24 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.8.0
+
+- Seis instrumentos nuevos, sintetizados desde cero (sin grabaciones ni
+  archivos de terceros), cada uno con 25 notas para que quepan en las
+  letras del teclado: kalimba (C4-C6), marimba (C3-C5), caja de música
+  (C5-C7), piano eléctrico (C3-C5), flauta (C4-C6) y órgano (C3-C5).
+  Con la armónica y el steel drum, ya son ocho. Se generan con
+  `python -m tools.generar_instrumentos`, que da siempre los mismos
+  archivos.
+- La pestaña STEEL TONGUE PAD ahora se llama INSTRUMENTOS (y el título
+  del pad igual), porque contiene todos los instrumentos de `samples/`.
+- Una carpeta de instrumento puede llevar un `nombre.txt` con el nombre
+  que se muestra en el desplegable, para tildes y espacios ("Caja de
+  música", "Armónica"). Sin él se usa el nombre de la carpeta.
+- Nuevo `tools/sintesis.py` con las piezas comunes de los generadores; la
+  armónica usa ahora esas piezas y sus samples no cambian.
+- Pruebas con pytest del descubrimiento de instrumentos.
+
 ## 0.7.0
 
 - Nuevo instrumento: armónica, con 25 notas de C4 a C6 (todos los

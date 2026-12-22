@@ -127,13 +127,13 @@ class SamplePad(QWidget):
 
         self.current_name = current_name
 
-        self.setWindowTitle("STEEL TONGUE PAD")
+        self.setWindowTitle("INSTRUMENTOS")
 
         main_layout = QVBoxLayout(self)
 
         header = QHBoxLayout()
 
-        self.title = QLabel("STEEL TONGUE PAD")
+        self.title = QLabel("INSTRUMENTOS")
         self.title.setStyleSheet(
             "font-size: 20px; font-weight: bold; color: #36d6c5;"
         )

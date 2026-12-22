@@ -3,12 +3,13 @@ Reparto de teclas del ordenador entre las notas de un instrumento.
 
 POR QUÉ ESTÁ EN UN MÓDULO APARTE
 --------------------------------
-El Steel Tongue Pad es el primer instrumento que se toca con el teclado,
-pero no será el último. Si el reparto de letras viviera dentro de
-sample_pad.py, cada instrumento nuevo tendría que copiarlo y acabarían
-distintos entre sí. Aquí está en un solo sitio: un instrumento solo tiene
-que pasar sus notas ordenadas de grave a agudo y recibe las letras ya
-asignadas.
+Todos los instrumentos de la pestaña INSTRUMENTOS se tocan con el
+teclado con este mismo reparto. Empezó con el Steel Tongue Drum, el
+primero, y cualquier instrumento nuevo lo reutiliza. Si el reparto de
+letras viviera dentro de sample_pad.py, cada instrumento nuevo tendría
+que copiarlo y acabarían distintos entre sí. Aquí está en un solo
+sitio: un instrumento solo tiene que pasar sus notas ordenadas de grave
+a agudo y recibe las letras ya asignadas.
 
 EL ORDEN
 --------

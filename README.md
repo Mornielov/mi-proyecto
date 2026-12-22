@@ -48,7 +48,7 @@ Sin esa variable no se escribe nada.
 
 ## Tocar con el teclado
 
-En la pestaña STEEL TONGUE PAD cada nota tiene una letra (se ve en la
+En la pestaña INSTRUMENTOS cada nota tiene una letra (se ve en la
 esquina de su botón), repartidas de grave a agudo: `Q W E R T Y U I O P`
 y después `A S D F ...`. Los instrumentos futuros pueden reutilizar el
 mismo reparto con `bind_keys` de `src/keyboard_map.py`.
@@ -56,12 +56,27 @@ mismo reparto con `bind_keys` de `src/keyboard_map.py`.
 ## Añadir un instrumento
 
 Crea una carpeta dentro de `samples/` y pon ahí sus WAV (por ejemplo
-`samples/ukelele/`). Aparece sola en el desplegable del pad; el nombre
-es el de la carpeta. La nota de cada WAV se detecta analizando el audio.
+`samples/ukelele/`). Aparece sola en el desplegable de la pestaña
+INSTRUMENTOS; el nombre es el de la carpeta. Si quieres otro nombre (con
+tildes o espacios), crea en esa carpeta un `nombre.txt` con el nombre en
+la primera línea. La nota de cada WAV se detecta analizando el audio.
 Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 
-Los samples de la armónica se generan por código, sin grabaciones:
-`python -m tools.generar_armonica` los crea de nuevo en `samples/armonica/`.
+## Instrumentos sintéticos
+
+Armónica, kalimba, marimba, caja de música, piano eléctrico, flauta y
+órgano se generan por código, sin grabaciones ni archivos de terceros.
+Cada uno tiene 25 notas (dos octavas y una nota más), que son las que
+caben en las letras del teclado.
+
+```
+python -m tools.generar_armonica
+python -m tools.generar_instrumentos             # todos los demás
+python -m tools.generar_instrumentos kalimba     # solo uno
+```
+
+Los sostenidos (flauta, órgano, armónica) suenan unos 2 segundos y se
+apagan; no aguantan mientras la tecla siga pulsada.
 
 ## Estructura
 
