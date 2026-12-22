@@ -40,6 +40,13 @@ esquina de su botón), repartidas de grave a agudo: `Q W E R T Y U I O P`
 y después `A S D F ...`. Los instrumentos futuros pueden reutilizar el
 mismo reparto con `bind_keys` de `src/keyboard_map.py`.
 
+## Añadir un instrumento
+
+Crea una carpeta dentro de `samples/` y pon ahí sus WAV (por ejemplo
+`samples/ukelele/`). Aparece sola en el desplegable del pad; el nombre
+es el de la carpeta. La nota de cada WAV se detecta analizando el audio.
+Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
+
 ## Estructura
 
 - `src/`: código de la aplicación.

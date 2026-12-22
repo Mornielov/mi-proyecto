@@ -3,6 +3,27 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.6.0
+
+- Varios instrumentos en el pad: cada subcarpeta de `samples/` con WAV
+  es un instrumento (`samples/ukelele/` aparece como "ukelele"). Se
+  elige en un desplegable arriba a la derecha del pad, que solo se
+  muestra si hay más de uno. Los WAV sueltos de `samples/` siguen siendo
+  el Steel Tongue Drum, así que nada de lo anterior hay que moverlo.
+- Cada instrumento se carga la primera vez que se elige, no al arrancar,
+  para que la aplicación no tarde más por tener muchos.
+- El teclado se reparte de nuevo con cada instrumento: la nota más grave
+  es la Q y van subiendo. Con más de 26 notas, las que sobran se tocan
+  con el ratón.
+- Los botones van en un área con scroll para instrumentos con muchas
+  notas.
+- Si dos samples dan la misma nota (en un ukelele sale en cuerdas
+  distintas) se numeran ("E4", "E4 ·2") y el tooltip dice de qué archivo
+  es. Un sample sin nota reconocible se muestra al final con el nombre
+  del archivo, en lugar de romper el pad.
+- Pattern Studio y el Piano Roll siguen usando solo el Steel Tongue Drum.
+- Nuevo `src/instrument_library.py`, que busca los instrumentos.
+
 ## 0.5.0
 
 - Steel Tongue Pad: ahora se toca con el teclado, una letra por nota.

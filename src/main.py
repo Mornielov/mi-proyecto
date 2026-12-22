@@ -28,6 +28,7 @@ from src.waveform import WaveformWidget
 from src.audio_engine import AudioEngine
 from pathlib import Path
 from src.sample_catalog import load_instrument
+from src.instrument_library import discover_instruments
 from src.app_info import APP_NAME, APP_VERSION
 from src.paths import SAMPLES_DIR
 from src.sample_pad import SamplePad
@@ -254,7 +255,17 @@ class SoundLab(QMainWindow):
         # -------------------------------------------------
         # STEEL TONGUE PAD
         # -------------------------------------------------
-        instrument = load_instrument(SAMPLES_DIR)
+        # Instrumentos disponibles (uno por carpeta de samples). Solo el
+        # primero se carga ahora; los demás, al elegirlos en el pad.
+        library = discover_instruments(SAMPLES_DIR)
+
+        default_name = next(iter(library), None)
+
+        instrument = (
+            load_instrument(library[default_name])
+            if default_name is not None
+            else []
+        )
 
         # Banco de samples para los módulos musicales.
         self.sample_bank = {
@@ -268,7 +279,9 @@ class SoundLab(QMainWindow):
 
         self.sample_pad = SamplePad(
             instrument,
-            self.audio_engine
+            self.audio_engine,
+            library=library,
+            current_name=default_name
         )
 
         self.tabs.addTab(
