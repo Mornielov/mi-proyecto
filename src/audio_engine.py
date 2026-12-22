@@ -38,6 +38,12 @@ class AudioEngine:
         self.paused = False
         self.volume = 1.0
 
+        # True desde que el callback ve que ya no quedan voces y pide
+        # parar el stream (CallbackStop), hasta que se reinicia. Ver el
+        # comentario en _trigger_locked: sin esto, una nota pulsada justo
+        # en ese momento se perdía.
+        self._draining = False
+
         # Hay DOS bloqueos, con funciones distintas:
         #
         # _stream_lock protege el ciclo de vida del stream: crearlo,
@@ -160,8 +166,30 @@ class AudioEngine:
 
             stream = self.stream
 
-        # Iniciamos o reanudamos el stream si corresponde.
-        if not self.paused and not stream.active:
+            # Si el callback ya dio por acabadas todas las voces, esta
+            # voz nueva llegó tarde para él (ver más abajo).
+            was_draining = self._draining
+            self._draining = False
+
+        if self.paused:
+            return
+
+        # POR QUÉ SE COMPRUEBA was_draining
+        # ---------------------------------
+        # Cuando se acaban las voces, el callback pide parar el stream
+        # (CallbackStop). Pero el stream sigue "activo" unos milisegundos
+        # más mientras el dispositivo vacía sus buffers. Una nota pulsada
+        # justo en ese intervalo veía stream.active == True, no arrancaba
+        # nada, y el stream terminaba de parar con la nota aún sin tocar:
+        # se quedaba en espera hasta la siguiente pulsación (en el pad,
+        # por ejemplo, la primera nota tras una pausa larga a veces no
+        # sonaba). Por eso, si el stream estaba terminando, se espera a
+        # que pare del todo y se vuelve a arrancar; la voz ya está en la
+        # lista, así que suena desde el principio.
+        if was_draining and stream.active:
+            stream.stop()
+
+        if not stream.active:
             self._limiter_gain = 1.0
             stream.start()
 
@@ -237,6 +265,11 @@ class AudioEngine:
             self.voices = active_voices
 
             finished = not self.voices
+
+            # Se marca dentro del bloqueo para que trigger() lo vea
+            # junto con la lista de voces ya vacía.
+            if finished:
+                self._draining = True
 
         self._limit(outdata, frames)
 
@@ -328,5 +361,6 @@ class AudioEngine:
                 self.sample_rate = None
                 self.channels = None
                 self._limiter_gain = 1.0
+                self._draining = False
 
             self.paused = False
