@@ -3,6 +3,17 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.7.0
+
+- Nuevo instrumento: armónica, con 25 notas de C4 a C6 (todos los
+  semitonos), en `samples/armonica/`. Aparece en el desplegable del pad y
+  sus 25 notas caben en las letras del teclado, de la Q a la N.
+- Sus samples están sintetizados desde cero, sin grabaciones ni
+  archivos de terceros: lengüetas dobles ligeramente desafinadas, soplido
+  de ataque, vibrato y respiración suaves.
+  `python -m tools.generar_armonica` los vuelve a generar idénticos.
+- Nueva carpeta `tools/` para scripts auxiliares.
+
 ## 0.6.3
 
 - Motor de audio: el stream de salida ya no se para cuando se acaban las
