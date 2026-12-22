@@ -24,4 +24,4 @@ solo cambia cuando cambia la forma de guardar los datos.
 
 APP_NAME = "Mi Sound Lab"
 
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
