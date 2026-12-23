@@ -60,6 +60,87 @@ def fade_tail(audio, position, sample_rate, release=RELEASE_SECONDS):
     )
 
 
+def make_loop(
+    audio,
+    sample_rate,
+    start,
+    end,
+    crossfade=0.03,
+    search=0.05
+):
+    """
+    Prepara un trozo estable de una nota para repetirlo mientras se
+    mantiene la tecla (flauta, órgano, armónica...).
+
+    audio:  bloque (frames, canales). start/end: segundos que delimitan la
+            parte estable (después del ataque y antes de la caída final).
+
+    Devuelve (audio_con_bucle, inicio, fin) con inicio y fin en frames.
+    Al llegar a `fin` basta con volver a `inicio` y el sonido sigue sin
+    salto. Para conseguirlo:
+
+    - El final real se busca (hasta `search` segundos alrededor de `end`)
+      donde la onda se parece más a la que precede a `start`. Es
+      imprescindible: si en el empalme las dos ondas están desfasadas,
+      al mezclarlas se anulan en parte y se oye un bache de volumen en
+      cada vuelta.
+    - Los `crossfade` segundos previos al final se mezclan con los que
+      preceden al inicio. Así, justo después del final, el audio empalma
+      con el sample en `inicio`.
+
+    No modifica el audio de entrada: devuelve una copia.
+    """
+
+    total = len(audio)
+
+    start_frame = round(start * sample_rate)
+    end_frame = round(end * sample_rate)
+    fade = max(1, round(crossfade * sample_rate))
+    reach = round(search * sample_rate)
+
+    if start_frame < fade:
+        raise ValueError("El bucle empieza demasiado pronto para el fundido.")
+
+    if end_frame - start_frame <= 2 * fade or end_frame > total:
+        raise ValueError("El bucle es demasiado corto o sale del sample.")
+
+    mono = audio.mean(axis=1) if audio.ndim == 2 else audio
+
+    # Candidatos a final: ventanas de `fade` frames que terminan en
+    # lowest..highest. Se elige la que más se parece a la ventana previa
+    # al inicio (correlación normalizada).
+    lowest = max(start_frame + 2 * fade, end_frame - reach)
+    highest = min(total, end_frame + reach)
+
+    reference = mono[start_frame - fade:start_frame]
+
+    region = mono[lowest - fade:highest]
+
+    correlation = np.correlate(region, reference, mode="valid")
+
+    energy = np.concatenate(([0.0], np.cumsum(region.astype(np.float64) ** 2)))
+    window_energy = energy[fade:] - energy[:-fade]
+    reference_energy = float(np.sum(reference.astype(np.float64) ** 2))
+
+    score = correlation / np.sqrt(window_energy * reference_energy + 1e-12)
+
+    end_frame = lowest + int(np.argmax(score))
+
+    looped = audio.copy()
+
+    ramp = np.linspace(0.0, 1.0, fade, dtype=np.float32)
+
+    if audio.ndim == 2:
+        ramp = ramp[:, None]
+
+    looped[end_frame - fade:end_frame] = (
+        audio[end_frame - fade:end_frame] * (1.0 - ramp)
+        + audio[start_frame - fade:start_frame] * ramp
+    )
+
+    return looped, start_frame, end_frame
+
+
 def convert_channels(audio, channels):
     """
     Cambia el número de canales de un bloque de audio (frames, canales).

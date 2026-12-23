@@ -1,4 +1,6 @@
-from PySide6.QtCore import Qt, QTimer
+import time
+
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -13,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.keyboard_map import bind_keys
+from src.instrument_library import load_instrument_config
 from src.sample_catalog import load_instrument
 
 # Orden musical de las notas dentro de una octava.
@@ -64,6 +67,11 @@ class SamplePad(QWidget):
 
     También se toca con el teclado: una letra por nota, repartidas de
     grave a agudo (ver keyboard_map.py).
+
+    Cada nota empieza al PULSAR la tecla o el botón y termina al SOLTAR:
+    en los instrumentos sostenidos (flauta, órgano, armónica) la nota
+    aguanta mientras se mantiene y se apaga al soltar; en los percusivos
+    (kalimba, marimba) suena entera aunque se suelte enseguida.
 
     Puede tener varios instrumentos (cada uno en su carpeta de samples);
     un desplegable permite cambiar entre ellos.
@@ -124,6 +132,21 @@ class SamplePad(QWidget):
 
         if current_name is not None:
             self._loaded[current_name] = instrument
+
+        # Cómo se comporta cada instrumento al soltar la tecla; se lee de
+        # su instrumento.json la primera vez que se necesita.
+        self._configs = {}
+        self._config = self._config_for(current_name)
+
+        # Notas que se están manteniendo ahora: índice -> (id de voz en el
+        # motor, instante de la pulsación). Sirve para soltar la voz
+        # correcta y para no repetir una nota que ya está pulsada.
+        self._held = {}
+
+        # Teclas del ordenador que están pulsadas: índice -> instante.
+        # Es aparte de _held porque el botón se hunde aunque el motor no
+        # haya podido tocar la nota, y hay que levantarlo igualmente.
+        self._key_down = {}
 
         self.current_name = current_name
 
@@ -224,7 +247,12 @@ class SamplePad(QWidget):
             self.instrument_box.blockSignals(False)
             return
 
+        # Lo que esté sonando se suelta antes de cambiar: si no, la tecla
+        # que se levantara después ya no correspondería a ninguna nota.
+        self.release_all()
+
         self.current_name = name
+        self._config = self._config_for(name)
         self._show_instrument(instrument)
 
         self.status.setText(
@@ -272,9 +300,15 @@ class SamplePad(QWidget):
             button.setMinimumSize(100, 85)
             button.setStyleSheet(self.BUTTON_STYLE)
 
-            button.clicked.connect(
-                lambda checked=False, selected=item:
-                self.play_sample(selected)
+            # Con el ratón la nota empieza al pulsar y se suelta al
+            # levantar. (`released` también se emite si el puntero se sale
+            # del botón con el clic apretado, así que no quedan notas
+            # colgadas.)
+            button.pressed.connect(
+                lambda index=index: self._start_note(index)
+            )
+            button.released.connect(
+                lambda index=index: self._stop_note(index)
             )
 
             self.grid.addWidget(button, index // 4, index % 4)
@@ -290,6 +324,12 @@ class SamplePad(QWidget):
                 for index in range(len(self.ordered_instrument))
             ]
         )
+
+        self._index_by_letter = {
+            letter: index
+            for index, letter in enumerate(self.key_letters)
+            if letter is not None
+        }
 
         for button, letter, item in zip(
             self.buttons, self.key_letters, self.ordered_instrument
@@ -340,50 +380,208 @@ class SamplePad(QWidget):
 
     def press_note(self, index):
         """
-        Toca la nota número `index` (de grave a agudo) desde el teclado.
+        Empieza la nota número `index` (de grave a agudo) desde el teclado.
 
-        Hace lo mismo que un clic en su botón y además lo hunde un
-        momento para que se vea.
+        Hace lo mismo que pulsar su botón con el ratón y además lo hunde
+        mientras la tecla siga pulsada.
         """
+
+        if index in self._key_down:
+            return
+
+        self._key_down[index] = time.monotonic()
+
+        self.buttons[index].setDown(True)
+
+        self._start_note(index)
+
+    def release_note(self, index):
+        """
+        Termina la nota `index` al levantar la tecla.
+
+        El botón se queda hundido al menos KEY_FLASH_MS en total: un
+        toque muy rápido, si no, se soltaría antes de que diera tiempo a
+        verlo.
+        """
+
+        pressed_at = self._key_down.pop(index, None)
+
+        if pressed_at is None:
+            return
+
+        elapsed_ms = (time.monotonic() - pressed_at) * 1000
+
+        self._stop_note(index)
 
         button = self.buttons[index]
 
-        button.setDown(True)
         QTimer.singleShot(
-            self.KEY_FLASH_MS,
-            lambda: self._release_button(button)
+            max(0, int(self.KEY_FLASH_MS - elapsed_ms)),
+            lambda: self._release_visual(index, button)
         )
 
-        self.play_sample(self.ordered_instrument[index])
+    def release_all(self):
+        """Suelta todas las notas que se estén manteniendo."""
 
-    @staticmethod
-    def _release_button(button):
-        """
-        Suelta el botón tras el toque corto.
+        for index in set(self._held) | set(self._key_down):
 
-        Si la ventana se cierra durante esos milisegundos, o se cambia de
-        instrumento, el botón ya no existe y Qt lanza RuntimeError al
-        tocarlo; no hay nada que soltar.
+            if index in self._key_down:
+                self.release_note(index)
+
+            else:
+                self._stop_note(index)
+
+    def _start_note(self, index):
+        """Empieza una nota (con ratón o teclado) y recuerda su voz."""
+
+        if index in self._held:
+            return
+
+        voice_id = self.play_sample(self.ordered_instrument[index])
+
+        if voice_id is not None:
+            self._held[index] = (voice_id, time.monotonic())
+
+    def _stop_note(self, index):
+        """Suelta la voz de una nota: en los sostenidos empieza a apagarse."""
+
+        held = self._held.pop(index, None)
+
+        if held is None:
+            return
+
+        try:
+            self.audio_engine.release(held[0])
+
+        except Exception as error:
+            self.status.setText(f"Error de reproducción: {error}")
+
+    def _release_visual(self, index, button):
         """
+        Levanta el botón tras el toque corto.
+
+        Si en ese tiempo la nota se volvió a pulsar no se toca, o se
+        "levantaría" una pulsación nueva. Si la ventana se cierra durante
+        esos milisegundos, o se cambia de instrumento, el botón ya no
+        existe y Qt lanza RuntimeError al tocarlo; no hay nada que soltar.
+        """
+
+        if (
+            index in self._key_down
+            and index < len(self.buttons)
+            and self.buttons[index] is button
+        ):
+            return
 
         try:
             button.setDown(False)
         except RuntimeError:
             pass
 
+    # -----------------------------------------------------
+    # TECLADO: SOLTAR TECLAS
+    # -----------------------------------------------------
+
+    # Qt avisa de que se ha PULSADO una letra con el atajo (QShortcut),
+    # pero un atajo no tiene noción de "soltar". Para saber cuándo se
+    # levanta la tecla se escuchan los eventos de teclado de toda la
+    # aplicación mientras el pad está visible: no basta con
+    # keyReleaseEvent, que solo llega al widget con el foco y aquí las
+    # letras suenan con el foco en cualquier sitio de la ventana.
+
+    def showEvent(self, event):
+        super().showEvent(event)
+
+        QApplication.instance().installEventFilter(self)
+
+    def hideEvent(self, event):
+        super().hideEvent(event)
+
+        QApplication.instance().removeEventFilter(self)
+
+        # Al cambiar de pestaña no llegará el "soltar" de lo que estuviera
+        # pulsado: se suelta aquí para que no quede una nota colgada.
+        self.release_all()
+
+    def eventFilter(self, watched, event):
+        kind = event.type()
+
+        if kind == QEvent.Type.KeyRelease:
+
+            # Las repeticiones automáticas del teclado no son soltar.
+            if not event.isAutoRepeat():
+                index = self._index_by_letter.get(self._letter_of(event))
+
+                if index is not None:
+                    self.release_note(index)
+
+        elif kind in (
+            QEvent.Type.ApplicationDeactivate,
+            QEvent.Type.WindowDeactivate
+        ):
+            # Si se pierde el foco con una tecla pulsada, el "soltar" lo
+            # recibirá otra ventana y esta se quedaría con la nota sonando.
+            self.release_all()
+
+        # Nunca se consume el evento: solo se observa.
+        return False
+
+    @staticmethod
+    def _letter_of(event):
+        """La letra (minúscula) de una tecla, o None si no es una letra."""
+
+        key = event.key()
+
+        if Qt.Key.Key_A <= key <= Qt.Key.Key_Z:
+            return chr(key).lower()
+
+        return None
+
+    def _config_for(self, name):
+        """Comportamiento al soltar del instrumento `name` (con caché)."""
+
+        if name not in self._configs:
+            folder = self.library.get(name)
+
+            self._configs[name] = (
+                load_instrument_config(folder)
+                if folder is not None
+                else {"modo": "percusivo", "bucle": None, "liberacion": 0.12}
+            )
+
+        return self._configs[name]
+
+    # -----------------------------------------------------
+    # REPRODUCCIÓN
+    # -----------------------------------------------------
+
     def play_sample(self, item):
         """
         Reproduce el sample asociado al botón.
+
+        Devuelve el identificador de la voz en el motor (para soltarla
+        después), o None si no se pudo reproducir.
         """
 
+        config = self._config
+
         try:
-            self.audio_engine.trigger(item["sample"])
+            voice_id = self.audio_engine.trigger(
+                item["sample"],
+                mode=config["modo"],
+                loop=config["bucle"],
+                release_seconds=config["liberacion"]
+            )
 
             self.status.setText(
                 f"Reproduciendo: {note_label(item)}"
             )
 
+            return voice_id
+
         except Exception as error:
             self.status.setText(
                 f"Error de reproducción: {error}"
             )
+
+            return None

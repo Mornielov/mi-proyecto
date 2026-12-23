@@ -7,6 +7,8 @@ la afinación, los nombres de nota, el ajuste de volumen y la escritura
 de los WAV en su carpeta de `samples/`.
 """
 
+import json
+
 import numpy as np
 import soundfile as sf
 
@@ -86,13 +88,23 @@ def write_instrument(
     file_prefix,
     first_midi,
     last_midi,
-    make_note
+    make_note,
+    mode="percusivo",
+    loop=None,
+    release=0.12
 ):
     """
     Genera `make_note(midi)` para cada nota y la guarda en
-    samples/<folder_name>/<file_prefix>_<nota>.wav, junto con nombre.txt
-    con el nombre que verá la persona en el desplegable (con tildes y
-    espacios, que en una carpeta serían incómodos).
+    samples/<folder_name>/<file_prefix>_<nota>.wav, junto con un
+    instrumento.json que dice:
+
+    - el nombre que verá la persona en el desplegable (con tildes y
+      espacios, que en una carpeta serían incómodos);
+    - cómo se comporta la nota al soltar la tecla: `mode` percusivo,
+      apagable o sostenido, y para el sostenido el trozo estable `loop`
+      (inicio, fin en segundos) que se repite mientras la tecla sigue
+      pulsada. Ese trozo debe quedar tras el ataque y antes de la caída
+      final de CADA nota del instrumento.
     """
 
     folder = SAMPLES_DIR / folder_name
@@ -103,7 +115,21 @@ def write_instrument(
 
         sf.write(path, make_note(midi), SAMPLE_RATE, subtype="PCM_16")
 
-    (folder / "nombre.txt").write_text(display_name + "\n", encoding="utf-8")
+    config = {"nombre": display_name, "modo": mode}
+
+    if loop is not None:
+        config["bucle"] = list(loop)
+
+    if mode != "percusivo":
+        config["liberacion"] = release
+
+    (folder / "instrumento.json").write_text(
+        json.dumps(config, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
+
+    # El nombre.txt de versiones anteriores ya no hace falta.
+    (folder / "nombre.txt").unlink(missing_ok=True)
 
     print(
         f"{display_name}: {last_midi - first_midi + 1} notas "

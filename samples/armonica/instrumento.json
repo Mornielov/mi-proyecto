@@ -1,0 +1,9 @@
+{
+  "nombre": "Armónica",
+  "modo": "sostenido",
+  "bucle": [
+    0.5,
+    1.3
+  ],
+  "liberacion": 0.12
+}
