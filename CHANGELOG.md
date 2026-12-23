@@ -3,6 +3,31 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.10.0
+
+- Pistas: cada canción tiene hasta 8 pistas y cada una toca con su
+  instrumento, tanto en Pattern Studio como en Piano Roll. Antes todo
+  sonaba con el primer instrumento.
+- Selector de pista e instrumento y botones `＋ PISTA` / `－ PISTA` en
+  Pattern Studio; selector de pista en Piano Roll, donde cada pista tiene
+  su color y las que no se editan se ven atenuadas.
+- Las notas siguen la duración dibujada en los instrumentos que aguantan
+  (flauta, órgano, armónica) o se apagan (piano eléctrico): el
+  reproductor suelta la nota cuando termina. Los percusivos suenan
+  enteros, como siempre. La exportación a WAV hace lo mismo
+  (`held_note_audio`, comprobado contra el motor en tiempo real).
+- Una nota que el instrumento no tiene suena en la octava más cercana
+  que sí tenga (`InstrumentBanks.resolve_note`), y las filas que el
+  instrumento no tiene se muestran oscuras y no se pueden añadir.
+- Proyectos versión 3 con las pistas y la pista de cada nota. Los
+  proyectos 1 y 2 se cargan con una pista. Si un proyecto usa un
+  instrumento que no está instalado, suena el predeterminado y se avisa.
+- Nuevo `src/instrument_banks.py` (instrumentos bajo demanda, compartidos
+  entre el pad y las pistas, sin analizar dos veces el mismo). `PatternPlayer`,
+  `render_song` y `export_song` reciben `InstrumentBanks`; un diccionario
+  `{nota: sample}` sigue valiendo.
+- Pruebas nuevas: `test_instrument_banks.py` y `test_tracks.py`.
+
 ## 0.9.0
 
 - Notas que aguantan: en la flauta, el órgano y la armónica la nota

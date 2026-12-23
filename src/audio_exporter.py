@@ -7,8 +7,10 @@ from src.audio_utils import (
     MAX_SIMULTANEOUS_VOICES,
     fade_tail,
     gate_audio,
+    held_note_audio,
     normalize_peak
 )
+from src.instrument_banks import InstrumentBanks
 from src.sample_manager import convert_sample
 
 
@@ -54,14 +56,21 @@ def _limit_voices(voices, sample_rate):
         active.append(voice)
 
 
-def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
+def render_song(song, banks, volume=1.0, gate_by_duration=False):
     """
     Genera el audio completo de una canción en memoria.
 
-    Cada nota se escala por su velocity. Si gate_by_duration es True,
-    además se corta cuando termina su duración (con un fundido corto);
-    con False, cada sample suena entero.
+    banks: InstrumentBanks con los instrumentos de las pistas (también
+    vale un diccionario {nota: sample}, como antes).
+
+    Cada nota se escala por su velocity y suena con el instrumento de su
+    pista. Los instrumentos percusivos suenan enteros (o cortados por
+    duración si gate_by_duration es True); los que aguantan o se apagan
+    siguen la duración de la nota, igual que al reproducir.
     """
+
+    if not isinstance(banks, InstrumentBanks):
+        banks = InstrumentBanks.from_samples(banks)
 
     volume = max(0.0, min(1.0, float(volume)))
 
@@ -89,9 +98,18 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
         # patrón (ver Pattern).
         for event in pattern.events:
 
-            sample = sample_bank.get(event.note)
+            track = (
+                song.tracks[event.track]
+                if event.track < len(song.tracks)
+                else None
+            )
 
-            if sample is None:
+            voice = banks.voice(
+                track.instrument if track is not None else None,
+                event.note
+            )
+
+            if voice is None:
                 continue
 
             event_time = (
@@ -99,14 +117,14 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
                 + event.start * song.step_duration / 2
             )
 
-            if gate_by_duration:
-                # Una unidad de duración equivale a una semicorchea.
-                duration = event.duration * song.step_duration / 2
-            else:
+            # Una unidad de duración equivale a una semicorchea.
+            duration = event.duration * song.step_duration / 2
+
+            if voice.mode == "percusivo" and not gate_by_duration:
                 duration = None
 
             timeline.append(
-                (event_time, sample, event.velocity, duration)
+                (event_time, voice, event.velocity, duration)
             )
 
     if not timeline:
@@ -118,7 +136,7 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
 
     # El primer sample define el formato de la mezcla; los que tengan otra
     # frecuencia o número de canales se convierten (una vez por sample).
-    first_sample = timeline[0][1]
+    first_sample = timeline[0][1].sample
 
     sample_rate = first_sample.sample_rate
     channels = first_sample.channels
@@ -128,7 +146,9 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
     # Preparamos cada nota: posición de inicio y audio ya recortado.
     prepared = []
 
-    for event_time, sample, velocity, duration in timeline:
+    for event_time, voice, velocity, duration in timeline:
+
+        sample = voice.sample
 
         if id(sample) not in converted:
             converted[id(sample)] = convert_sample(
@@ -144,8 +164,20 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
             dtype=np.float32
         )
 
-        if duration is not None:
+        if duration is None:
+            pass
+
+        elif voice.mode == "percusivo":
             audio = gate_audio(audio, sample_rate, duration)
+
+        else:
+            audio = held_note_audio(
+                audio,
+                sample_rate,
+                duration,
+                voice.release,
+                loop=voice.loop
+            )
 
         prepared.append({
             "start": round(event_time * sample_rate),
@@ -194,7 +226,7 @@ def render_song(song, sample_bank, volume=1.0, gate_by_duration=False):
 
 def export_song(
     song,
-    sample_bank,
+    banks,
     output_path,
     volume=1.0,
     gate_by_duration=False
@@ -210,7 +242,7 @@ def export_song(
 
     audio, sample_rate = render_song(
         song,
-        sample_bank,
+        banks,
         volume=volume,
         gate_by_duration=gate_by_duration
     )

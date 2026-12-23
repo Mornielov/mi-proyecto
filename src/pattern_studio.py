@@ -7,11 +7,14 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QComboBox, QSpinBox, QTableWidget, QTableWidgetItem,
     QListWidget, QListWidgetItem, QFileDialog, QMessageBox,
-    QFrame, QHeaderView, QAbstractItemView
+    QFrame, QHeaderView, QAbstractItemView, QApplication
 )
 from PySide6.QtCore import Qt, QSignalBlocker, Signal
 from PySide6.QtGui import QColor
-from src.pattern import Pattern, Song, NoteEvent, create_small_orbits_song
+from src.pattern import (
+    MAX_TRACKS, Pattern, Song, NoteEvent, Track, create_small_orbits_song
+)
+from src.instrument_banks import InstrumentBanks, note_to_midi
 from src.pattern_player import PatternPlayer
 from src.app_info import APP_NAME
 from src.paths import PROJECTS_DIR
@@ -23,35 +26,249 @@ class PatternStudio(QWidget):
     pattern_changed = Signal(str)
     song_replaced = Signal()
 
-    def __init__(self, audio_engine, sample_bank, parent=None):
+    # Cambió la pista activa, sus instrumentos o cuántas pistas hay.
+    tracks_changed = Signal()
+
+    def __init__(self, audio_engine, banks, parent=None):
         super().__init__(parent)
 
         self.audio_engine = audio_engine
-        self.sample_bank = sample_bank
+
+        if not isinstance(banks, InstrumentBanks):
+            banks = InstrumentBanks.from_samples(banks)
+
+        self.banks = banks
         self.song = create_small_orbits_song()
+
+        # Pista que se edita en la cuadrícula y en el Piano Roll.
+        self.active_track = 0
+        self.load_warnings = []
 
         # Pattern ya convierte los pasos antiguos en eventos al crearse;
         # aquí solo hace falta dejar la cuadrícula en sintonía con ellos.
         for pattern in self.song.patterns.values():
             self.sync_steps_from_events(pattern, refresh=False)
 
-        self.player = PatternPlayer(audio_engine, sample_bank)
+        self.player = PatternPlayer(audio_engine, banks)
         self.current_pattern = "A"
         self.current_step = None
         self.project_dir = PROJECTS_DIR
         self.project_dir.mkdir(parents=True, exist_ok=True)
 
-        self.note_order = sorted(
-            sample_bank.keys(),
-            key=self._note_sort_key
-        )
+        self.note_order = self.compute_note_order()
 
         self._build_interface()
         self._connect_signals()
-        self.refresh_grid()
+        self.refresh_tracks()
         self.refresh_arrangement()
         self.player.position_changed.connect(self.update_playhead)
         self.player.finished.connect(self.on_playback_finished)
+
+    # ---------------------------------------------------------
+    # PISTAS
+    # ---------------------------------------------------------
+
+    def instrument_of(self, track_index):
+        """Nombre del instrumento de una pista (nunca None)."""
+
+        track = self.song.tracks[track_index]
+
+        return self.banks.canonical(track.instrument)
+
+    def compute_note_order(self):
+        """
+        Las filas de la cuadrícula y del Piano Roll, de grave a aguda: las
+        notas de los instrumentos de todas las pistas y las de cualquier
+        nota que ya esté escrita. Así una pista grave y otra aguda caben
+        en la misma pantalla y ninguna nota queda oculta.
+        """
+
+        notes = set()
+
+        for index in range(len(self.song.tracks)):
+            notes.update(self.banks.notes(self.instrument_of(index)))
+
+        for pattern in self.song.patterns.values():
+            notes.update(event.note for event in pattern.events)
+
+        return sorted(notes, key=note_to_midi)
+
+    def playable_notes(self):
+        """Las notas que el instrumento de la pista activa tiene."""
+
+        return set(self.banks.notes(self.instrument_of(self.active_track)))
+
+    def track_label(self, index):
+        return (
+            f"{index + 1} · {self.song.tracks[index].name}"
+            f" ({self.instrument_of(index) or 'sin instrumento'})"
+        )
+
+    def refresh_tracks(self, rebuild_grid=True):
+        """Pone al día los desplegables de pistas y las filas de notas."""
+
+        # Cargar un instrumento por primera vez tarda un poco.
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+
+        try:
+            self.note_order = self.compute_note_order()
+
+        finally:
+            QApplication.restoreOverrideCursor()
+
+        blocker = QSignalBlocker(self.track_selector)
+        self.track_selector.clear()
+
+        for index in range(len(self.song.tracks)):
+            self.track_selector.addItem(self.track_label(index))
+
+        self.track_selector.setCurrentIndex(self.active_track)
+        del blocker
+
+        blocker = QSignalBlocker(self.instrument_selector)
+        self.instrument_selector.setCurrentText(
+            self.instrument_of(self.active_track) or ""
+        )
+        del blocker
+
+        self.remove_track_button.setEnabled(len(self.song.tracks) > 1)
+        self.add_track_button.setEnabled(
+            len(self.song.tracks) < MAX_TRACKS
+        )
+
+        if rebuild_grid:
+            self.refresh_grid()
+
+        self.tracks_changed.emit()
+
+    def select_track(self, index):
+        if not 0 <= index < len(self.song.tracks):
+            return
+
+        self.active_track = index
+        self.refresh_tracks()
+
+    def add_track(self):
+        if len(self.song.tracks) >= MAX_TRACKS:
+            return
+
+        number = len(self.song.tracks) + 1
+
+        self.song.tracks.append(
+            Track(f"Pista {number}", self.banks.default_name)
+        )
+        self.active_track = len(self.song.tracks) - 1
+        self.refresh_tracks()
+
+        self.status_label.setText(
+            f"Pista {number} creada. Elige su instrumento arriba."
+        )
+
+    def remove_track(self, ask=True):
+        """
+        Quita la pista activa y las notas que tenía. Las pistas de después
+        suben un puesto, y con ellas sus notas.
+        """
+
+        if len(self.song.tracks) <= 1:
+            return
+
+        index = self.active_track
+
+        count = sum(
+            1
+            for pattern in self.song.patterns.values()
+            for event in pattern.events
+            if event.track == index
+        )
+
+        if ask and count:
+            answer = QMessageBox.question(
+                self,
+                "Quitar pista",
+                f"La pista tiene {count} notas, que se borrarán. ¿Seguro?"
+            )
+
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+        self.player.stop()
+
+        for pattern in self.song.patterns.values():
+            pattern.events = [
+                event for event in pattern.events if event.track != index
+            ]
+
+            for event in pattern.events:
+                if event.track > index:
+                    event.track -= 1
+
+            self.sync_steps_from_events(pattern, refresh=False)
+
+        del self.song.tracks[index]
+
+        self.active_track = min(index, len(self.song.tracks) - 1)
+        self.refresh_tracks()
+        self.song_replaced.emit()
+
+    def change_track_instrument(self, name):
+        if name not in self.banks.names():
+            return
+
+        track = self.song.tracks[self.active_track]
+        previous = track.instrument
+        track.instrument = name
+
+        try:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+
+            try:
+                self.banks.notes(name)
+
+            finally:
+                QApplication.restoreOverrideCursor()
+
+        except Exception as error:
+            # Un WAV ilegible no debe dejar la pista sin instrumento.
+            track.instrument = previous
+            self.refresh_tracks()
+            self.status_label.setText(
+                f"No se pudo cargar {name}: {error}"
+            )
+            return
+
+        # Las notas que el nuevo instrumento no tiene siguen sonando, en
+        # otra octava (ver InstrumentBanks.resolve_note); se avisa.
+        missing = [
+            event
+            for pattern in self.song.patterns.values()
+            for event in pattern.events
+            if event.track == self.active_track
+            and event.note not in self.banks.notes(name)
+        ]
+
+        self.refresh_tracks()
+
+        if missing:
+            silent = sum(
+                1 for event in missing
+                if self.banks.resolve_note(name, event.note) is None
+            )
+
+            text = (
+                f"{len(missing)} notas están fuera del rango de {name} "
+                f"y suenan en otra octava"
+            )
+
+            if silent:
+                text += f" ({silent} no existen en ninguna y no sonarán)"
+
+            self.status_label.setText(text + ".")
+
+        else:
+            self.status_label.setText(
+                f"Pista {self.active_track + 1}: {name}."
+            )
 
     @staticmethod
     def _note_sort_key(note):
@@ -104,6 +321,26 @@ class PatternStudio(QWidget):
         controls.addWidget(self.pause_button)
         controls.addWidget(self.stop_button)
         root.addLayout(controls)
+
+        tracks_bar = QHBoxLayout()
+        tracks_bar.addWidget(QLabel("PISTA"))
+
+        self.track_selector = QComboBox()
+        self.track_selector.setMinimumWidth(240)
+        tracks_bar.addWidget(self.track_selector)
+
+        tracks_bar.addWidget(QLabel("INSTRUMENTO"))
+
+        self.instrument_selector = QComboBox()
+        self.instrument_selector.addItems(self.banks.names())
+        tracks_bar.addWidget(self.instrument_selector)
+
+        self.add_track_button = QPushButton("＋ PISTA")
+        self.remove_track_button = QPushButton("－ PISTA")
+        tracks_bar.addWidget(self.add_track_button)
+        tracks_bar.addWidget(self.remove_track_button)
+        tracks_bar.addStretch()
+        root.addLayout(tracks_bar)
 
         self.grid = QTableWidget()
         self.grid.setRowCount(len(self.note_order))
@@ -174,6 +411,12 @@ class PatternStudio(QWidget):
 
     def _connect_signals(self):
         self.pattern_selector.currentTextChanged.connect(self.select_pattern)
+        self.track_selector.currentIndexChanged.connect(self.select_track)
+        self.instrument_selector.textActivated.connect(
+            self.change_track_instrument
+        )
+        self.add_track_button.clicked.connect(self.add_track)
+        self.remove_track_button.clicked.connect(self.remove_track)
         self.grid.cellClicked.connect(self.edit_step)
         self.bpm_spin.valueChanged.connect(self.change_bpm)
         self.new_pattern_button.clicked.connect(self.create_pattern)
@@ -210,7 +453,7 @@ class PatternStudio(QWidget):
         try:
             export_song(
                 self.song,
-                self.sample_bank,
+                self.banks,
                 output_path,
                 volume=self.audio_engine.volume
             )
@@ -274,13 +517,17 @@ class PatternStudio(QWidget):
             f"{pattern.name} · Eventos del Piano Roll sincronizados."
         )
 
-    def _toggle_step_event(self, pattern, note, column):
+    def _toggle_step_event(self, pattern, note, column, track=None):
         """
-        Activa o desactiva una nota en un paso de dos unidades.
+        Activa o desactiva una nota de una pista en un paso de dos
+        unidades (por defecto, la pista activa).
 
         Si hay eventos que atraviesan el paso, conserva sus partes
         exteriores y elimina solamente el fragmento correspondiente.
         """
+        if track is None:
+            track = self.active_track
+
         target_start = column * 2
         target_end = target_start + 2
 
@@ -293,6 +540,7 @@ class PatternStudio(QWidget):
 
             overlaps = (
                 event.note == note
+                and event.track == track
                 and event_start < target_end
                 and event_end > target_start
             )
@@ -310,7 +558,8 @@ class PatternStudio(QWidget):
                         event.note,
                         event_start,
                         target_start - event_start,
-                        event.velocity
+                        event.velocity,
+                        event.track
                     )
                 )
 
@@ -321,17 +570,18 @@ class PatternStudio(QWidget):
                         event.note,
                         target_end,
                         event_end - target_end,
-                        event.velocity
+                        event.velocity,
+                        event.track
                     )
                 )
 
         if not overlapping_events:
             remaining_events.append(
-                NoteEvent(note, target_start, 2, 1.0)
+                NoteEvent(note, target_start, 2, 1.0, track)
             )
 
         remaining_events.sort(
-            key=lambda event: (event.start, event.note)
+            key=lambda event: (event.start, event.track, event.note)
         )
         pattern.events = remaining_events
 
@@ -351,8 +601,13 @@ class PatternStudio(QWidget):
         )
         self.grid.setVerticalHeaderLabels(self.note_order)
 
+        # Se marcan solo las notas de la pista activa; las notas que su
+        # instrumento no tiene se ven más oscuras y no se pueden añadir.
+        track_steps = self._track_steps(pattern)
+        playable = self.playable_notes()
+
         for row, note in enumerate(self.note_order):
-            for col, notes in enumerate(pattern.steps):
+            for col, notes in enumerate(track_steps):
                 item = QTableWidgetItem(
                     "●" if note in notes else ""
                 )
@@ -376,9 +631,13 @@ class PatternStudio(QWidget):
                     item.setBackground(QColor("#286b55"))
                     item.setForeground(QColor("#dce9e2"))
                 else:
-                    background = (
-                        "#14251e" if row % 2 == 0 else "#192c24"
-                    )
+                    if note not in playable:
+                        background = "#0c1511"
+                    elif row % 2 == 0:
+                        background = "#14251e"
+                    else:
+                        background = "#192c24"
+
                     item.setBackground(QColor(background))
                     item.setForeground(QColor("#dce9e2"))
 
@@ -390,6 +649,26 @@ class PatternStudio(QWidget):
                         self.grid.itemDelegate()
                     )
 
+    def _track_steps(self, pattern):
+        """Las notas de la pista activa en cada paso del patrón."""
+
+        steps = [set() for _ in pattern.steps]
+
+        for event in pattern.events:
+            if event.track != self.active_track:
+                continue
+
+            for index in range(len(steps)):
+                step_start = index * 2
+
+                if (
+                    event.start < step_start + 2
+                    and event.start + event.duration > step_start
+                ):
+                    steps[index].add(event.note)
+
+        return steps
+
     def edit_step(self, row, column):
         if row >= len(self.note_order):
             return
@@ -398,6 +677,15 @@ class PatternStudio(QWidget):
         pattern = self.song.patterns[self.current_pattern]
 
         if column >= len(pattern.steps):
+            return
+
+        already_there = note in self._track_steps(pattern)[column]
+
+        if not already_there and note not in self.playable_notes():
+            self.status_label.setText(
+                f"{self.instrument_of(self.active_track)} no tiene la "
+                f"nota {note}; elige otra fila."
+            )
             return
 
         self._toggle_step_event(pattern, note, column)
@@ -560,8 +848,12 @@ class PatternStudio(QWidget):
             return
 
         data = {
-            "version": 2,
+            "version": 3,
             "title": self.song.title,
+            "tracks": [
+                {"name": track.name, "instrument": track.instrument}
+                for track in self.song.tracks
+            ],
             "bpm": self.song.bpm,
             "steps_per_beat": self.song.steps_per_beat,
             "arrangement": self.song.arrangement,
@@ -573,7 +865,8 @@ class PatternStudio(QWidget):
                             "note": event.note,
                             "start": event.start,
                             "duration": event.duration,
-                            "velocity": event.velocity
+                            "velocity": event.velocity,
+                            "track": event.track
                         }
                         for event in pattern.events
                     ]
@@ -616,6 +909,7 @@ class PatternStudio(QWidget):
 
             self.player.stop()
             self.song = new_song
+            self.active_track = 0
             self.current_pattern = next(iter(self.song.patterns))
 
             blocker = QSignalBlocker(self.pattern_selector)
@@ -629,13 +923,16 @@ class PatternStudio(QWidget):
             del blocker
 
             self.bpm_spin.setValue(self.song.bpm)
-            self.refresh_grid()
+            self.refresh_tracks()
             self.refresh_arrangement()
             self.song_replaced.emit()
 
-            self.status_label.setText(
-                f"Proyecto cargado: {Path(file_path).name}"
-            )
+            text = f"Proyecto cargado: {Path(file_path).name}"
+
+            if self.load_warnings:
+                text += " · " + " ".join(self.load_warnings)
+
+            self.status_label.setText(text)
 
         except Exception as error:
             QMessageBox.critical(
@@ -652,7 +949,10 @@ class PatternStudio(QWidget):
 
         version = data.get("version")
 
-        if version not in (1, 2):
+        # Avisos que no impiden cargar (se enseñan al terminar).
+        self.load_warnings = []
+
+        if version not in (1, 2, 3):
             raise ValueError(
                 "Versión de proyecto no compatible."
             )
@@ -678,6 +978,8 @@ class PatternStudio(QWidget):
             raise ValueError(
                 "La división del pulso no es válida."
             )
+
+        tracks = self._tracks_from_data(data.get("tracks"))
 
         raw_patterns = data.get("patterns")
 
@@ -717,13 +1019,7 @@ class PatternStudio(QWidget):
                 clean_step = []
 
                 for note in step:
-                    if (
-                        not isinstance(note, str)
-                        or note not in self.sample_bank
-                    ):
-                        raise ValueError(
-                            f"Nota no disponible en el banco de samples: {note}"
-                        )
+                    self._check_note_name(note)
 
                     if note not in clean_step:
                         clean_step.append(note)
@@ -760,11 +1056,18 @@ class PatternStudio(QWidget):
                     duration = raw_event.get("duration")
                     velocity = raw_event.get("velocity", 1.0)
 
+                    self._check_note_name(note)
+
+                    track = raw_event.get("track", 0)
+
                     if (
-                        not isinstance(note, str)
-                        or note not in self.sample_bank
+                        isinstance(track, bool)
+                        or not isinstance(track, int)
+                        or not 0 <= track < len(tracks)
                     ):
-                        raise ValueError(f"Nota no disponible: {note}")
+                        raise ValueError(
+                            "Una nota pertenece a una pista inexistente."
+                        )
 
                     if (
                         isinstance(start, bool)
@@ -803,7 +1106,8 @@ class PatternStudio(QWidget):
                             note,
                             start,
                             duration,
-                            float(velocity)
+                            float(velocity),
+                            track
                         )
                     )
 
@@ -814,13 +1118,13 @@ class PatternStudio(QWidget):
                 name=name,
                 steps=(
                     [[] for _ in clean_steps]
-                    if version == 2
+                    if version >= 2
                     else clean_steps
                 ),
                 events=events
             )
 
-            if version == 2:
+            if version >= 2:
                 for event in events:
                     event_end = event.start + event.duration
 
@@ -859,5 +1163,61 @@ class PatternStudio(QWidget):
             bpm=bpm,
             patterns=patterns,
             arrangement=arrangement,
-            steps_per_beat=steps_per_beat
+            steps_per_beat=steps_per_beat,
+            tracks=tracks
         )
+
+    @staticmethod
+    def _check_note_name(note):
+        """Una nota guardada tiene que ser un nombre de nota válido."""
+
+        try:
+            note_to_midi(note)
+
+        except ValueError:
+            raise ValueError(f"Nota no válida: {note!r}") from None
+
+    def _tracks_from_data(self, raw_tracks):
+        """
+        Las pistas de un proyecto. Los proyectos antiguos no tenían: se
+        cargan con una sola pista y el instrumento predeterminado, que
+        es con lo que sonaban. Un instrumento que ya no existe en la
+        carpeta de samples se cambia por el predeterminado y se avisa.
+        """
+
+        if raw_tracks is None:
+            return [Track("Pista 1")]
+
+        if (
+            not isinstance(raw_tracks, list)
+            or not 1 <= len(raw_tracks) <= MAX_TRACKS
+        ):
+            raise ValueError("Las pistas del proyecto no son válidas.")
+
+        tracks = []
+
+        for number, raw in enumerate(raw_tracks, start=1):
+            if not isinstance(raw, dict):
+                raise ValueError("Hay una pista no válida.")
+
+            name = raw.get("name")
+
+            if not isinstance(name, str) or not name.strip():
+                name = f"Pista {number}"
+
+            instrument = raw.get("instrument")
+
+            if instrument is not None and (
+                not isinstance(instrument, str)
+                or instrument not in self.banks.names()
+            ):
+                self.load_warnings.append(
+                    f"El instrumento {instrument!r} de la pista {number} "
+                    f"no está en esta instalación; suena "
+                    f"{self.banks.default_name}."
+                )
+                instrument = None
+
+            tracks.append(Track(name.strip(), instrument))
+
+        return tracks

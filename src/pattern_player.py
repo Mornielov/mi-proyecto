@@ -3,6 +3,8 @@ import time
 
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
 
+from src.instrument_banks import InstrumentBanks
+
 
 class PatternPlayer(QObject):
     """
@@ -28,19 +30,40 @@ class PatternPlayer(QObject):
     def __init__(
         self,
         audio_engine,
-        sample_bank,
+        banks,
         parent=None,
         gate_by_duration=False
     ):
+        """
+        banks: InstrumentBanks con los instrumentos de las pistas. Por
+        compatibilidad también vale un diccionario {nota: sample}, que se
+        trata como un único instrumento percusivo.
+        """
+
         super().__init__(parent)
 
         self.audio_engine = audio_engine
-        self.sample_bank = sample_bank
+
+        if not isinstance(banks, InstrumentBanks):
+            banks = InstrumentBanks.from_samples(banks)
+
+        self.banks = banks
 
         # Si es True, cada nota se corta cuando termina su duración
-        # (con un fundido corto). Con False, cada sample suena entero,
-        # que es lo habitual en instrumentos percusivos.
+        # (con un fundido corto), también en los instrumentos percusivos.
+        # Con False, los percusivos suenan enteros; los que aguantan o se
+        # apagan (flauta, órgano, piano eléctrico) siguen su duración
+        # siempre, porque no tendría sentido que una nota sostenida no
+        # terminara nunca.
         self.gate_by_duration = gate_by_duration
+
+        # Notas que hay que soltar: (tick en el que se sueltan, voz).
+        # Los ticks se cuentan sin parar, a través de las repeticiones.
+        self._absolute_tick = 0
+        self._pending_releases = []
+
+        # Notas que ningún instrumento puede tocar, para avisar una vez.
+        self._warned_missing = set()
 
         self.song = None
         self.arrangement_index = 0
@@ -79,6 +102,8 @@ class PatternPlayer(QObject):
         self.arrangement_index = 0
         self.tick_index = 0
         self.step_index = 0
+        self._absolute_tick = 0
+        self._pending_releases = []
 
         self._running = True
 
@@ -113,6 +138,71 @@ class PatternPlayer(QObject):
         # Una unidad de duración equivale a una semicorchea.
         return event.duration * self.song.step_duration / 2
 
+    def _release_due_notes(self):
+        """Suelta las notas cuya duración termina en este tick."""
+
+        if not self._pending_releases:
+            return
+
+        still_held = []
+
+        for due_tick, voice_id in self._pending_releases:
+            if due_tick <= self._absolute_tick:
+                self.audio_engine.release(voice_id)
+            else:
+                still_held.append((due_tick, voice_id))
+
+        self._pending_releases = still_held
+
+    def _release_all_notes(self):
+        for _due, voice_id in self._pending_releases:
+            self.audio_engine.release(voice_id)
+
+        self._pending_releases = []
+
+    def _play_event(self, event):
+        tracks = self.song.tracks
+
+        track = tracks[event.track] if event.track < len(tracks) else None
+        instrument = track.instrument if track is not None else None
+
+        voice = self.banks.voice(instrument, event.note)
+
+        if voice is None:
+            key = (instrument, event.note)
+
+            if key not in self._warned_missing:
+                self._warned_missing.add(key)
+                print(
+                    f"Nota no encontrada: {event.note} "
+                    f"({instrument or 'instrumento predeterminado'})"
+                )
+
+            return
+
+        if voice.mode == "percusivo":
+            # Suena entera, salvo que se pida cortarla por duración.
+            self.audio_engine.trigger(
+                voice.sample,
+                velocity=event.velocity,
+                duration=self._event_seconds(event)
+            )
+
+            return
+
+        voice_id = self.audio_engine.trigger(
+            voice.sample,
+            velocity=event.velocity,
+            mode=voice.mode,
+            loop=voice.loop,
+            release_seconds=voice.release
+        )
+
+        if voice_id is not None:
+            self._pending_releases.append(
+                (self._absolute_tick + event.duration, voice_id)
+            )
+
     def _get_current_pattern(self):
         pattern_name = self.song.arrangement[
             self.arrangement_index
@@ -125,6 +215,8 @@ class PatternPlayer(QObject):
 
         self.step_index = self.tick_index // 2
 
+        self._release_due_notes()
+
         # Solo se leen los eventos: son la única fuente de verdad del
         # patrón (ver Pattern). Los patrones antiguos, que solo tenían
         # steps, ya se convirtieron en eventos al crearse.
@@ -132,17 +224,7 @@ class PatternPlayer(QObject):
             if event.start != self.tick_index:
                 continue
 
-            sample = self.sample_bank.get(event.note)
-
-            if sample is None:
-                print(f"Nota no encontrada: {event.note}")
-                continue
-
-            self.audio_engine.trigger(
-                sample,
-                velocity=event.velocity,
-                duration=self._event_seconds(event)
-            )
+            self._play_event(event)
 
         self.position_changed.emit(
             self.arrangement_index,
@@ -160,6 +242,7 @@ class PatternPlayer(QObject):
         late = now - self._next_deadline
 
         self.tick_index += 1
+        self._absolute_tick += 1
 
         current_pattern_name = self.song.arrangement[
             self.arrangement_index
@@ -184,6 +267,7 @@ class PatternPlayer(QObject):
 
                 else:
                     self._running = False
+                    self._release_all_notes()
                     self.finished.emit()
                     return
 
@@ -238,6 +322,8 @@ class PatternPlayer(QObject):
 
         self._running = False
         self._remaining_s = None
+        self._pending_releases = []
+        self._absolute_tick = 0
 
         self.arrangement_index = 0
         self.tick_index = 0

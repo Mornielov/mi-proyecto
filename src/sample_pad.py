@@ -110,7 +110,8 @@ class SamplePad(QWidget):
         parent=None,
         *,
         library=None,
-        current_name=None
+        current_name=None,
+        loader=None
     ):
         """
         instrument:   notas del instrumento con el que se abre el pad.
@@ -118,6 +119,10 @@ class SamplePad(QWidget):
                       (ver instrument_library.py). Sin él, el pad tiene
                       un único instrumento y no muestra el desplegable.
         current_name: nombre, dentro de `library`, del `instrument` dado.
+        loader:       función nombre -> instrumento cargado. Permite
+                      compartir la carga con otras partes de la aplicación
+                      (las pistas del Pattern Studio); sin ella el pad
+                      carga cada carpeta él mismo.
         """
 
         super().__init__(parent)
@@ -125,6 +130,7 @@ class SamplePad(QWidget):
         self.audio_engine = audio_engine
 
         self.library = dict(library or {})
+        self._loader = loader
 
         # Los instrumentos ya cargados: analizar los WAV es lo lento, así
         # que cada uno se hace una sola vez, la primera vez que se elige.
@@ -232,7 +238,11 @@ class SamplePad(QWidget):
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
 
                 try:
-                    instrument = load_instrument(self.library[name])
+                    instrument = (
+                        self._loader(name)
+                        if self._loader is not None
+                        else load_instrument(self.library[name])
+                    )
                 finally:
                     QApplication.restoreOverrideCursor()
 
