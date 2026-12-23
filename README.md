@@ -97,6 +97,26 @@ dentro de su carpeta:
   mientras la tecla siga pulsada.
 - `liberacion`: segundos que dura la caída al soltar.
 
+## Pistas con su propio instrumento
+
+En PATTERN STUDIO y PIANO ROLL cada canción tiene hasta 8 pistas y cada
+pista toca con el instrumento que elijas (desplegable INSTRUMENTO).
+
+- `＋ PISTA` / `－ PISTA` añaden o quitan pistas. Quitar una pista borra
+  sus notas.
+- La cuadrícula y el Piano Roll editan la pista activa. En el Piano Roll
+  las notas de las otras pistas se ven atenuadas, cada pista con su color.
+- Las filas oscuras son notas que el instrumento de la pista no tiene: no
+  se pueden añadir ahí.
+- Si cambias el instrumento de una pista con notas fuera de su rango,
+  suenan en la octava más cercana que tenga el instrumento, para que la
+  canción no se quede muda.
+- Las notas de flauta, órgano, armónica y piano eléctrico duran lo que
+  dure la nota dibujada; las de kalimba, marimba y caja de música suenan
+  enteras. La exportación a WAV suena igual que la reproducción.
+- Los proyectos guardan las pistas (versión 3). Los antiguos se abren con
+  una sola pista y el instrumento de siempre.
+
 ## Estructura
 
 - `src/`: código de la aplicación.

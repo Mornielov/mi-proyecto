@@ -29,7 +29,7 @@ from src.sample_processor import trim_sample
 from src.waveform import WaveformWidget
 from src.audio_engine import AudioEngine
 from pathlib import Path
-from src.sample_catalog import load_instrument
+from src.instrument_banks import InstrumentBanks
 from src.instrument_library import discover_instruments
 from src.app_info import APP_NAME, APP_VERSION
 from src.paths import PROJECT_ROOT, SAMPLES_DIR
@@ -257,33 +257,28 @@ class SoundLab(QMainWindow):
         # -------------------------------------------------
         # INSTRUMENTOS
         # -------------------------------------------------
-        # Instrumentos disponibles (uno por carpeta de samples). Solo el
-        # primero se carga ahora; los demás, al elegirlos en el pad.
+        # Instrumentos disponibles (uno por carpeta de samples). Se cargan
+        # cuando hacen falta: el del pad al arrancar y los demás al
+        # elegirlos en el pad o en una pista. Pad y pistas comparten la
+        # misma carga, así que cada instrumento se analiza una sola vez.
         library = discover_instruments(SAMPLES_DIR)
 
-        default_name = next(iter(library), None)
+        self.banks = InstrumentBanks(library)
+
+        default_name = self.banks.default_name
 
         instrument = (
-            load_instrument(library[default_name])
+            self.banks.catalog(default_name)
             if default_name is not None
             else []
         )
-
-        # Banco de samples para los módulos musicales.
-        self.sample_bank = {
-            item["note"] + str(item["octave"]): trim_sample(
-                item["sample"],
-                0,
-                min(1.7, item["sample"].duration)
-            )
-            for item in instrument
-        }
 
         self.sample_pad = SamplePad(
             instrument,
             self.audio_engine,
             library=library,
-            current_name=default_name
+            current_name=default_name,
+            loader=self.banks.catalog
         )
 
         # La pestaña no lleva el nombre de un instrumento concreto porque
@@ -299,7 +294,7 @@ class SoundLab(QMainWindow):
 
         self.pattern_studio = PatternStudio(
             self.audio_engine,
-            self.sample_bank
+            self.banks
         )
 
         self.tabs.addTab(
@@ -311,8 +306,7 @@ class SoundLab(QMainWindow):
         # -------------------------------------------------
 
         self.piano_roll = PianoRoll(
-            self.pattern_studio,
-            self.sample_bank
+            self.pattern_studio
         )
 
         self.tabs.addTab(

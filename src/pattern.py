@@ -11,12 +11,15 @@ class NoteEvent:
     start: posición de inicio, expresada en pasos.
     duration: duración en pasos.
     velocity: intensidad de la nota, entre 0.0 y 1.0.
+    track: pista a la que pertenece (posición en Song.tracks). Decide con
+           qué instrumento suena.
     """
 
     note: str
     start: int
     duration: int = 1
     velocity: float = 1.0
+    track: int = 0
 
     def __post_init__(self):
         if not self.note or not isinstance(self.note, str):
@@ -30,6 +33,9 @@ class NoteEvent:
 
         if not 0.0 <= self.velocity <= 1.0:
             raise ValueError("La velocidad debe estar entre 0.0 y 1.0.")
+
+        if self.track < 0:
+            raise ValueError("La pista no puede ser negativa.")
 
 
 # Cada paso de la cuadrícula equivale a dos unidades del Piano Roll
@@ -50,6 +56,25 @@ def events_from_steps(steps):
         for step_index, notes in enumerate(steps)
         for note in notes
     ]
+
+
+# Máximo de pistas por canción: más no caben en la pantalla y, con 32 voces
+# a la vez, tampoco se distinguirían al oírlas.
+MAX_TRACKS = 8
+
+
+@dataclass
+class Track:
+    """
+    Una pista: un instrumento que toca sus propias notas.
+
+    instrument: nombre del instrumento (ver instrument_library.py), o None
+    para el instrumento predeterminado. Se guarda el nombre y no el
+    sample para que el proyecto siga valiendo aunque cambien los WAV.
+    """
+
+    name: str
+    instrument: str | None = None
 
 
 @dataclass
@@ -121,7 +146,27 @@ class Song:
     # Dos pasos por pulso = corcheas.
     steps_per_beat: int = 2
 
+    # Las pistas son de toda la canción (no de cada patrón): así un patrón
+    # nuevo ya sabe qué instrumentos hay. Siempre hay al menos una.
+    tracks: list[Track] = field(
+        default_factory=lambda: [Track("Pista 1")]
+    )
+
     def __post_init__(self):
+        if not self.tracks:
+            raise ValueError("La canción necesita al menos una pista.")
+
+        if len(self.tracks) > MAX_TRACKS:
+            raise ValueError(f"Máximo {MAX_TRACKS} pistas.")
+
+        for pattern in self.patterns.values():
+            for event in pattern.events:
+                if event.track >= len(self.tracks):
+                    raise ValueError(
+                        f"El patrón {pattern.name} usa una pista "
+                        f"inexistente ({event.track + 1})."
+                    )
+
         if self.bpm <= 0:
             raise ValueError("El BPM debe ser positivo.")
 

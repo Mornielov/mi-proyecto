@@ -7,6 +7,13 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, Signal, QSize, QSignalBlocker
 
+# Color de las notas de cada pista (se repite si hay más pistas que colores).
+TRACK_COLORS = (
+    "#35a987", "#5b8def", "#d97bb6", "#e0a458",
+    "#9b7be0", "#5fcfd6", "#d6d65f", "#e07b6b"
+)
+
+
 class PianoRollCanvas(QWidget):
     """Cuadrícula editable: cada columna representa una semicorchea."""
 
@@ -21,6 +28,12 @@ class PianoRollCanvas(QWidget):
 
         self.pattern = None
         self.note_order = []
+
+        # La pista que se edita y las notas que su instrumento tiene. Las
+        # notas de las demás pistas se ven atenuadas y no se tocan.
+        self.active_track = 0
+        self.playable = None
+
         self.cell_width = 42
         self.selected_event = None
 
@@ -38,9 +51,13 @@ class PianoRollCanvas(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(True)
 
-    def set_pattern(self, pattern, note_order):
+    def set_pattern(
+        self, pattern, note_order, active_track=0, playable=None
+    ):
         self.pattern = pattern
         self.note_order = list(note_order)
+        self.active_track = active_track
+        self.playable = None if playable is None else set(playable)
         self.selected_event = None
 
         self.update_geometry()
@@ -111,7 +128,11 @@ class PianoRollCanvas(QWidget):
         for row, note in enumerate(self.note_order):
             y = self.TOP_GUTTER + row * self.ROW_HEIGHT
 
-            fill = "#1b3026" if row % 2 == 0 else "#172a22"
+            if self.playable is not None and note not in self.playable:
+                # Una nota que el instrumento de la pista no tiene.
+                fill = "#0e1714"
+            else:
+                fill = "#1b3026" if row % 2 == 0 else "#172a22"
             painter.fillRect(
                 self.LEFT_GUTTER,
                 y,
@@ -179,6 +200,7 @@ class PianoRollCanvas(QWidget):
 
             x, y, width, height = rect
             selected = note_event is self.selected_event
+            is_active = note_event.track == self.active_track
 
             playing = (
                     self.playback_pattern_name == self.pattern.name
@@ -194,8 +216,15 @@ class PianoRollCanvas(QWidget):
                 color = QColor("#e6a653")
                 border_color = QColor("#ffe0ad")
             else:
-                color = QColor("#35a987")
-                border_color = QColor("#8bd9b7")
+                color = QColor(
+                    TRACK_COLORS[note_event.track % len(TRACK_COLORS)]
+                )
+                border_color = color.lighter(140)
+
+                if not is_active:
+                    # Otra pista: se ve, pero atenuada.
+                    color.setAlpha(95)
+                    border_color.setAlpha(120)
 
             painter.setBrush(QBrush(color))
             painter.setPen(QPen(border_color, 1))
@@ -210,7 +239,7 @@ class PianoRollCanvas(QWidget):
 
             painter.setPen(QColor("#10212b"))
 
-            if width > 34:
+            if width > 34 and is_active:
                 painter.drawText(
                     x + 5,
                     y + height - 6,
@@ -231,6 +260,9 @@ class PianoRollCanvas(QWidget):
 
     def _hit_test(self, x, y):
         for note_event in reversed(self.pattern.events):
+            if note_event.track != self.active_track:
+                continue
+
             rect = self._event_rect(note_event)
             if rect is None:
                 continue
@@ -267,8 +299,17 @@ class PianoRollCanvas(QWidget):
                 return
             unit, row = cell
             new_note = self.note_order[row]
+
+            if self.playable is not None and new_note not in self.playable:
+                # El instrumento de la pista no tiene esa nota.
+                self.selected_event = None
+                self.drag_mode = None
+                self.update()
+                return
+
             self.selected_event = NoteEvent(
-                note=new_note, start=unit, duration=1, velocity=1.0
+                note=new_note, start=unit, duration=1, velocity=1.0,
+                track=self.active_track
             )
             self.pattern.events.append(self.selected_event)
             self.original_start = unit
@@ -306,7 +347,12 @@ class PianoRollCanvas(QWidget):
             original_row = self.note_order.index(self.original_note)
             new_row = max(0, min(len(self.note_order) - 1,
                                  original_row + row_delta))
-            self.selected_event.note = self.note_order[new_row]
+            target = self.note_order[new_row]
+
+            # No se puede arrastrar una nota a una fila que el
+            # instrumento no tiene: se queda en la última válida.
+            if self.playable is None or target in self.playable:
+                self.selected_event.note = target
 
         self.update()
 
@@ -330,22 +376,19 @@ class PianoRollCanvas(QWidget):
 class PianoRoll(QWidget):
     """Editor gráfico de eventos compartidos con PatternStudio."""
 
-    def __init__(self, pattern_studio, sample_bank, parent=None):
+    def __init__(self, pattern_studio, parent=None):
         super().__init__(parent)
 
+        # Los instrumentos, las pistas y las filas de notas son los del
+        # Pattern Studio: así los dos editores nunca se contradicen.
         self.pattern_studio = pattern_studio
-        self.sample_bank = sample_bank
-
-        self.note_order = sorted(
-            sample_bank.keys(),
-            key=self._note_sort_key
-        )
 
         self.create_interface()
         self.refresh()
 
         self.pattern_studio.pattern_changed.connect(self.refresh)
         self.pattern_studio.song_replaced.connect(self.refresh)
+        self.pattern_studio.tracks_changed.connect(self.refresh)
 
         self.pattern_studio.player.tick_changed.connect(
             self.on_playback_tick
@@ -404,6 +447,15 @@ class PianoRoll(QWidget):
         )
         controls.addWidget(self.pattern_selector)
 
+        controls.addWidget(QLabel("PISTA"))
+
+        self.track_selector = QComboBox()
+        self.track_selector.setMinimumWidth(240)
+        self.track_selector.currentIndexChanged.connect(
+            self.pattern_studio.select_track
+        )
+        controls.addWidget(self.track_selector)
+
         controls.addStretch()
 
         controls.addWidget(QLabel("ZOOM"))
@@ -428,7 +480,8 @@ class PianoRoll(QWidget):
 
         self.help_label = QLabel(
             "Clic: crear nota  ·  Arrastrar: mover o alargar  ·  "
-            "Arrastrar el borde derecho: cambiar duración  ·  Supr: eliminar"
+            "Arrastrar el borde derecho: cambiar duración  ·  Supr: eliminar  ·  "
+            "Las notas atenuadas son de otras pistas"
         )
         self.help_label.setStyleSheet("color:#a9c2b1;padding:5px;")
         layout.addWidget(self.help_label)
@@ -455,9 +508,22 @@ class PianoRoll(QWidget):
 
         del blocker
 
+        studio = self.pattern_studio
+
+        blocker = QSignalBlocker(self.track_selector)
+        self.track_selector.clear()
+
+        for index in range(len(studio.song.tracks)):
+            self.track_selector.addItem(studio.track_label(index))
+
+        self.track_selector.setCurrentIndex(studio.active_track)
+        del blocker
+
         self.canvas.set_pattern(
             self.pattern,
-            self.note_order
+            studio.note_order,
+            studio.active_track,
+            studio.playable_notes()
         )
 
     def select_pattern(self, pattern_name):

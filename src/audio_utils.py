@@ -141,6 +141,55 @@ def make_loop(
     return looped, start_frame, end_frame
 
 
+def held_note_audio(audio, sample_rate, hold, release, loop=None):
+    """
+    El audio de una nota mantenida `hold` segundos y soltada después.
+
+    Es lo mismo que oye quien toca la nota en el motor en tiempo real
+    (ver AudioEngine._mix_voice), pero calculado de una vez para el
+    exportador: el sample suena, si tiene `loop` (inicio, fin en
+    segundos) repite ese trozo mientras la nota se mantenga, y al soltar
+    baja en línea recta a cero durante `release` segundos.
+
+    Si el sample es más corto que la nota (y no tiene bucle) simplemente
+    termina antes: no se alarga con silencio.
+    """
+
+    hold_frames = max(1, round(hold * sample_rate))
+    release_frames = max(1, round(release * sample_rate))
+    total = hold_frames + release_frames
+
+    audio = np.asarray(audio, dtype=np.float32)
+
+    if loop is not None:
+        audio, loop_start, loop_end = make_loop(
+            audio, sample_rate, loop[0], loop[1]
+        )
+
+        # Posición del sample que suena en cada instante: avanza hasta el
+        # final del bucle y a partir de ahí da vueltas sobre él.
+        index = np.arange(total)
+        index = np.where(
+            index < loop_end,
+            index,
+            loop_start + (index - loop_end) % (loop_end - loop_start)
+        )
+
+        body = audio[index]
+
+    else:
+        body = audio[:total].copy()
+
+    if len(body) > hold_frames:
+        count = min(release_frames, len(body) - hold_frames)
+
+        body[hold_frames:hold_frames + count] *= np.linspace(
+            1.0, 0.0, release_frames, endpoint=False, dtype=np.float32
+        )[:count, None]
+
+    return body
+
+
 def convert_channels(audio, channels):
     """
     Cambia el número de canales de un bloque de audio (frames, canales).
