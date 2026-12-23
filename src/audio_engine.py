@@ -7,7 +7,8 @@ import threading
 from src.audio_utils import (
     MAX_SIMULTANEOUS_VOICES,
     fade_tail,
-    gate_audio
+    gate_audio,
+    make_loop
 )
 from src.sample_manager import convert_sample
 
@@ -66,6 +67,13 @@ class AudioEngine:
         # Samples ya convertidos al formato del stream (ver _match_format).
         self._converted = {}
 
+        # Versiones con bucle de los samples sostenidos (ver _looped).
+        self._loops = {}
+
+        # Identificador de la próxima voz; permite soltar una nota
+        # concreta con release().
+        self._next_voice_id = 1
+
     def set_volume(self, volume):
         self.volume = max(0.0, min(1.0, float(volume)))
 
@@ -80,7 +88,16 @@ class AudioEngine:
             self.stop()
             self.trigger(sample)
 
-    def trigger(self, sample, velocity=1.0, duration=None):
+    def trigger(
+        self,
+        sample,
+        velocity=1.0,
+        duration=None,
+        *,
+        mode="percusivo",
+        loop=None,
+        release_seconds=0.12
+    ):
         """
         Añade una nueva voz sin interrumpir las anteriores.
 
@@ -88,12 +105,40 @@ class AudioEngine:
         duration: si se indica (en segundos), la nota se corta
                   a esa duración con un fundido final corto.
                   Con None, el sample suena completo.
+
+        mode: qué pasa cuando se suelta la tecla (ver release()):
+              "percusivo": nada, la nota suena entera (kalimba, marimba).
+              "apagable":  la nota se apaga con una caída corta, como
+                           el apagador de un piano.
+              "sostenido": además, mientras no se suelte, se repite el
+                           trozo `loop` y la nota aguanta (flauta, órgano).
+        loop:     (inicio, fin) en segundos del trozo estable que se repite;
+                  solo con mode="sostenido". Sin él, "sostenido" se
+                  comporta como "apagable".
+        release_seconds: duración de la caída al soltar.
+
+        Devuelve el identificador de la voz, para pasárselo a release().
         """
 
         with self._stream_lock:
-            self._trigger_locked(sample, velocity, duration)
+            return self._trigger_locked(
+                sample,
+                velocity,
+                duration,
+                mode,
+                loop,
+                release_seconds
+            )
 
-    def _trigger_locked(self, sample, velocity, duration):
+    def _trigger_locked(
+        self,
+        sample,
+        velocity,
+        duration,
+        mode="percusivo",
+        loop=None,
+        release_seconds=0.12
+    ):
         """Cuerpo de trigger(); se llama con _stream_lock tomado."""
 
         velocity = max(0.0, min(1.0, float(velocity)))
@@ -104,12 +149,26 @@ class AudioEngine:
 
         audio = sample.audio.astype(np.float32, copy=False)
 
+        loop_frames = None
+
         if duration is not None:
             audio = gate_audio(
                 audio,
                 sample.sample_rate,
                 duration
             )
+
+            # Una nota con duración fija es un toque: no aguanta ni se suelta.
+            mode = "percusivo"
+
+        elif mode == "sostenido":
+
+            if loop is None:
+                mode = "apagable"
+
+            else:
+                audio, loop_start, loop_end = self._looped(sample, loop)
+                loop_frames = (loop_start, loop_end)
 
         with self._lock:
 
@@ -143,7 +202,7 @@ class AudioEngine:
             # ya se están apagando no cuentan para el límite.
             sounding = [
                 voice for voice in self.voices
-                if not voice["fading"]
+                if not voice["fading"] and not voice["releasing"]
             ]
 
             if len(sounding) >= self.MAX_VOICES:
@@ -157,11 +216,29 @@ class AudioEngine:
                 oldest["position"] = 0
                 oldest["fading"] = True
 
+                # fade_tail ya trae el fundido de salida: ya no se repite
+                # ni se puede soltar.
+                oldest["loop"] = None
+                oldest["mode"] = "percusivo"
+
+            voice_id = self._next_voice_id
+            self._next_voice_id += 1
+
+            release_frames = max(
+                1, round(release_seconds * self.sample_rate)
+            )
+
             self.voices.append({
+                "id": voice_id,
                 "audio": audio,
                 "position": 0,
                 "gain": velocity,
-                "fading": False
+                "fading": False,
+                "mode": mode,
+                "loop": loop_frames,
+                "releasing": False,
+                "release_total": release_frames,
+                "release_left": release_frames
             })
 
             stream = self.stream
@@ -192,6 +269,60 @@ class AudioEngine:
             self._limiter_gain = 1.0
             log.debug("arrancando el stream")
             stream.start()
+
+        return voice_id
+
+    def release(self, voice_id):
+        """
+        Suelta una nota (se ha levantado la tecla): empieza su caída.
+
+        Solo afecta a las voces "apagable" y "sostenido"; las percusivas
+        siguen hasta el final del sample. Si la voz ya terminó, o la
+        habían apagado por falta de voces, no hace nada.
+
+        Devuelve True si la voz empezó a apagarse.
+        """
+
+        with self._lock:
+            for voice in self.voices:
+                if voice["id"] != voice_id:
+                    continue
+
+                if voice["mode"] == "percusivo" or voice["releasing"]:
+                    return False
+
+                voice["releasing"] = True
+                voice["loop"] = None
+
+                return True
+
+        return False
+
+    def _looped(self, sample, loop):
+        """
+        Devuelve (audio, inicio, fin) con el bucle de `loop` aplicado al
+        sample. Preparar un bucle busca el mejor empalme y cuesta algo, así
+        que se hace una vez por sample y se recuerda.
+        """
+
+        key = (id(sample), tuple(loop))
+
+        cached = self._loops.get(key)
+
+        # Se guarda el sample original para que su id no se reutilice.
+        if cached is not None and cached[0] is sample:
+            return cached[1]
+
+        result = make_loop(
+            sample.audio.astype(np.float32, copy=False),
+            sample.sample_rate,
+            loop[0],
+            loop[1]
+        )
+
+        self._loops[key] = (sample, result)
+
+        return result
 
     def _match_format(self, sample):
         """
@@ -265,28 +396,7 @@ class AudioEngine:
                 active_voices = []
 
                 for voice in self.voices:
-
-                    audio = voice["audio"]
-                    position = voice["position"]
-
-                    remaining = len(audio) - position
-
-                    if remaining <= 0:
-                        continue
-
-                    available = min(frames, remaining)
-
-                    audio_block = audio[
-                        position:position + available
-                    ]
-
-                    outdata[:available] += (
-                        audio_block * (self.volume * voice["gain"])
-                    )
-
-                    voice["position"] += available
-
-                    if voice["position"] < len(audio):
+                    if self._mix_voice(voice, outdata, frames):
                         active_voices.append(voice)
 
                 self.voices = active_voices
@@ -300,6 +410,69 @@ class AudioEngine:
 
         # Seguridad ante redondeos de coma flotante.
         np.clip(outdata, -1.0, 1.0, out=outdata)
+
+    def _mix_voice(self, voice, outdata, frames):
+        """
+        Suma `frames` frames de una voz en outdata (con _lock tomado).
+
+        Devuelve True si la voz sigue sonando después de este bloque.
+
+        Una voz con bucle, mientras no se suelte, no termina: al llegar al
+        final del bucle vuelve a su inicio. Una voz soltada baja su
+        volumen en línea recta hasta cero durante `release_total` frames
+        y entonces desaparece.
+        """
+
+        audio = voice["audio"]
+        gain = self.volume * voice["gain"]
+
+        written = 0
+
+        while written < frames:
+
+            position = voice["position"]
+            loop = voice["loop"]
+
+            stop_at = loop[1] if loop is not None else len(audio)
+
+            count = min(frames - written, stop_at - position)
+
+            if voice["releasing"]:
+                count = min(count, voice["release_left"])
+
+            if count <= 0:
+                break
+
+            block = audio[position:position + count]
+
+            if voice["releasing"]:
+                total = voice["release_total"]
+                left = voice["release_left"]
+
+                ramp = np.linspace(
+                    left / total,
+                    (left - count) / total,
+                    count,
+                    endpoint=False,
+                    dtype=np.float32
+                )[:, None]
+
+                block = block * ramp
+
+                voice["release_left"] = left - count
+
+            outdata[written:written + count] += block * gain
+
+            written += count
+            voice["position"] += count
+
+            if loop is not None and voice["position"] >= loop[1]:
+                voice["position"] = loop[0]
+
+        if voice["releasing"] and voice["release_left"] <= 0:
+            return False
+
+        return voice["position"] < len(audio)
 
     def _limit(self, outdata, frames):
         """

@@ -75,8 +75,27 @@ python -m tools.generar_instrumentos             # todos los demás
 python -m tools.generar_instrumentos kalimba     # solo uno
 ```
 
-Los sostenidos (flauta, órgano, armónica) suenan unos 2 segundos y se
-apagan; no aguantan mientras la tecla siga pulsada.
+Flauta, órgano y armónica aguantan mientras mantengas la tecla pulsada
+y se apagan al soltarla; el piano eléctrico se apaga al soltar, y los
+percusivos (kalimba, marimba, caja de música) suenan enteros.
+
+Cómo se comporta cada instrumento se escribe en un `instrumento.json`
+dentro de su carpeta:
+
+```json
+{
+  "nombre": "Flauta",
+  "modo": "sostenido",
+  "bucle": [0.6, 1.7],
+  "liberacion": 0.15
+}
+```
+
+- `modo`: `percusivo` (por defecto), `apagable` o `sostenido`.
+- `bucle`: segundos de un trozo estable de la nota, después del ataque y
+  antes de la caída final. Solo con `sostenido`; el motor lo repite
+  mientras la tecla siga pulsada.
+- `liberacion`: segundos que dura la caída al soltar.
 
 ## Estructura
 

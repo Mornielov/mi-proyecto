@@ -19,10 +19,13 @@ imitan esos rasgos, cada uno por una razón audible:
   sierra. Se suman los armónicos con amplitud 1/n elevada a un exponente
   y se realzan los de la zona de 1,5 a 3 kHz, donde la caja de la
   armónica y la boca dan ese carácter nasal.
-- Dos lengüetas por nota, ligeramente desafinadas entre sí (unos 5
-  cents). Las armónicas de verdad llevan dos por agujero; la diferencia
-  produce un batido lento que da calidez y es lo que distingue una
-  armónica de un sonido electrónico plano.
+- Dos lengüetas por nota, ligeramente desafinadas entre sí (unos 3
+  cents) y la segunda más débil. Las armónicas de verdad llevan dos por
+  agujero; la diferencia produce un batido lento que da calidez y es lo
+  que distingue una armónica de un sonido electrónico plano. El batido
+  es suave a propósito: con las dos lengüetas igual de fuertes el volumen
+  llegaba a hundirse casi del todo en cada ciclo, y eso, en una nota
+  mantenida varios segundos, suena a pulsación y no a calidez.
 - Ataque con soplido: un golpe corto de ruido filtrado al empezar y un
   poco de aire constante, porque la nota no aparece de golpe.
 - Afinación que "sube" al empezar: la lengüeta arranca unos cents por
@@ -140,11 +143,11 @@ def make_note(midi):
 
     t = time_axis(DURATION)
 
-    # Dos lengüetas desafinadas entre sí, centradas en la nota para que
-    # la afinación media sea la exacta.
+    # Dos lengüetas desafinadas entre sí; la segunda, mucho más débil,
+    # solo matiza el sonido de la primera (ver el docstring del módulo).
     audio = (
-        reed(frequency, t, rng, -2.5)
-        + 0.9 * reed(frequency, t, rng, +2.5)
+        reed(frequency, t, rng, -1.5)
+        + 0.2 * reed(frequency, t, rng, +1.5)
     )
 
     audio = audio * envelope(t)
@@ -160,7 +163,12 @@ def main():
         file_prefix="Armonica",
         first_midi=LOWEST_MIDI,
         last_midi=HIGHEST_MIDI,
-        make_note=make_note
+        make_note=make_note,
+        mode="sostenido",
+        # Tras el ataque y la entrada del vibrato, y antes de la caída
+        # final (que empieza en 1,45 s).
+        loop=(0.5, 1.3),
+        release=0.12
     )
 
 

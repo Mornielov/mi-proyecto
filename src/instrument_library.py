@@ -11,6 +11,9 @@ CÓMO SE ORGANIZAN LOS SAMPLES
   carpeta tiene un archivo `nombre.txt`, su primera línea es el nombre
   que se muestra: sirve para poner tildes y espacios que en el nombre de
   una carpeta serían incómodos ("Caja de música").
+- Una carpeta puede llevar también un `instrumento.json` con su nombre y
+  cómo se comporta al soltar la tecla (ver load_instrument_config). Si lo
+  tiene, el nombre del json manda sobre nombre.txt.
 
 Para añadir un instrumento basta con crear una carpeta y soltar ahí sus
 WAV: no hay que tocar el código. Esta función solo mira qué carpetas
@@ -19,6 +22,7 @@ es lo lento, y se hace cuando alguien elige el instrumento, para que la
 aplicación arranque igual de rápido por muchos instrumentos que haya.
 """
 
+import json
 from pathlib import Path
 
 
@@ -30,11 +34,103 @@ def _has_wavs(folder):
     return any(folder.glob("*.wav"))
 
 
+# Qué hace una nota al soltar la tecla (ver AudioEngine.trigger):
+#   percusivo: nada, suena entera (kalimba, marimba, steel drum).
+#   apagable:  se apaga con una caída corta (como un apagador de piano).
+#   sostenido: aguanta mientras la tecla siga pulsada y se apaga al soltar.
+MODES = ("percusivo", "apagable", "sostenido")
+
+DEFAULT_RELEASE_SECONDS = 0.12
+
+
+def _read_json(folder):
+    """El contenido de `instrumento.json`, o {} si falta o está mal."""
+
+    config_file = folder / "instrumento.json"
+
+    if not config_file.is_file():
+        return {}
+
+    try:
+        data = json.loads(config_file.read_text(encoding="utf-8"))
+
+    except (OSError, UnicodeDecodeError, ValueError):
+        # Un json roto no debe impedir tocar el instrumento.
+        return {}
+
+    return data if isinstance(data, dict) else {}
+
+
+def load_instrument_config(folder):
+    """
+    Cómo se comporta un instrumento al soltar la tecla.
+
+    Lee `instrumento.json` de su carpeta:
+
+        {"nombre": "Flauta", "modo": "sostenido",
+         "bucle": [0.6, 1.7], "liberacion": 0.15}
+
+    - modo:       percusivo (por defecto), apagable o sostenido.
+    - bucle:      [inicio, fin] en segundos del trozo estable que se repite
+                  mientras se mantiene la tecla; solo con "sostenido".
+    - liberacion: segundos que dura la caída al soltar.
+
+    Devuelve siempre un diccionario completo y válido
+    {"modo", "bucle", "liberacion"}: lo que falte o esté mal se sustituye
+    por el valor seguro. Un "sostenido" sin bucle válido pasa a
+    "apagable", y un modo desconocido a "percusivo", porque equivocarse
+    en esa dirección solo quita sostenido y nunca deja una nota sonando
+    para siempre.
+    """
+
+    data = _read_json(Path(folder))
+
+    mode = data.get("modo", "percusivo")
+
+    if mode not in MODES:
+        mode = "percusivo"
+
+    loop = data.get("bucle")
+
+    try:
+        start, end = (float(value) for value in loop)
+
+        if not 0 <= start < end:
+            raise ValueError
+
+        loop = (start, end)
+
+    except (TypeError, ValueError):
+        loop = None
+
+    if mode == "sostenido" and loop is None:
+        mode = "apagable"
+
+    if mode != "sostenido":
+        loop = None
+
+    try:
+        release = float(data.get("liberacion", DEFAULT_RELEASE_SECONDS))
+
+    except (TypeError, ValueError):
+        release = DEFAULT_RELEASE_SECONDS
+
+    release = min(2.0, max(0.01, release))
+
+    return {"modo": mode, "bucle": loop, "liberacion": release}
+
+
 def _display_name(folder):
     """
-    Nombre visible de un instrumento: el de `nombre.txt` si existe y no
-    está vacío; si no, el de la carpeta con los guiones bajos como espacios.
+    Nombre visible de un instrumento: el de `instrumento.json`, si no el
+    de `nombre.txt`, y si no el de la carpeta con los guiones bajos como
+    espacios. Un nombre vacío o ilegible se salta al siguiente.
     """
+
+    json_name = _read_json(folder).get("nombre")
+
+    if isinstance(json_name, str) and json_name.strip():
+        return json_name.strip()
 
     name_file = folder / "nombre.txt"
 

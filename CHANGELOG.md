@@ -3,6 +3,37 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.9.0
+
+- Notas que aguantan: en la flauta, el órgano y la armónica la nota
+  suena mientras mantengas la tecla (o el botón del ratón) y se apaga
+  con una caída corta al soltar. Antes todas sonaban solo unos 2
+  segundos. El piano eléctrico se apaga al soltar, como con un apagador;
+  la kalimba, la marimba, la caja de música, el steel drum y el ukelele
+  siguen sonando enteros aunque sueltes enseguida.
+- Cada nota empieza al PULSAR (no al levantar el clic del ratón), lo que
+  también hace más ágil tocar.
+- Cómo se hace: el motor repite un trozo estable de la nota mientras
+  siga pulsada. El empalme se busca donde la onda coincide en fase con el
+  inicio y se mezcla con un fundido, para que no haya chasquidos ni
+  baches de volumen en cada vuelta (`make_loop` en `audio_utils.py`).
+- Si se cambia de pestaña, de instrumento o de ventana con una tecla
+  pulsada, las notas se sueltan solas; no se quedan sonando.
+- Nuevo `instrumento.json` en la carpeta de cada instrumento: nombre,
+  `modo` (percusivo, apagable o sostenido), `bucle` (segundos del
+  trozo que se repite) y `liberacion` (duración de la caída). Sustituye a
+  `nombre.txt`, que se sigue leyendo si no hay json. Un json roto o
+  incompleto nunca impide tocar: se usa el modo más seguro. Los
+  instrumentos sintetizados lo traen ya escrito.
+- `AudioEngine.trigger` devuelve ahora un identificador de voz y hay
+  `AudioEngine.release(id)`. Las llamadas anteriores siguen valiendo.
+- Armónica: el batido entre sus dos lengüetas era demasiado profundo (el
+  volumen se hundía a la mitad varias veces por segundo) y en una nota
+  mantenida sonaba a pulsación. Ahora es mucho más suave. Los samples de
+  la armónica cambian ligeramente; sus notas y afinación, no.
+- Pruebas con pytest del bucle, del motor, del pad y de la configuración
+  de instrumentos.
+
 ## 0.8.0
 
 - Seis instrumentos nuevos, sintetizados desde cero (sin grabaciones ni

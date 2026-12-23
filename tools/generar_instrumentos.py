@@ -23,10 +23,12 @@ NOTAS GENERALES DE DISEÑO
   enteros. Por eso suenan a metal o madera y no a un órgano.
 - Todo el azar usa semillas fijas: ejecutar el script dos veces da
   exactamente los mismos archivos.
-- Los instrumentos percusivos duran un tiempo fijo y se apagan solos. El
-  motor de audio reproduce cada nota una vez hasta el final del sample:
-  los sostenidos (flauta, órgano) suenan unos 2 segundos y se cortan con
-  una caída suave, no aguantan mientras la tecla siga pulsada.
+- Los instrumentos percusivos (kalimba, marimba, caja de música) duran
+  un tiempo fijo y se apagan solos. Los sostenidos (flauta, órgano,
+  armónica) llevan además un trozo estable que el motor repite mientras
+  la tecla sigue pulsada, y se apagan al soltarla; el piano eléctrico se
+  apaga al soltar, como con un apagador. Todo eso se escribe en el
+  `instrumento.json` de cada carpeta.
 """
 
 import sys
@@ -359,19 +361,39 @@ def organ(midi):
 # ---------------------------------------------------------
 
 # nombre de carpeta: (nombre visible, prefijo de archivo, nota MIDI
-# inicial, nota MIDI final, función). Todos tienen 25 notas como máximo,
-# que es lo que caben en las letras del teclado (26).
+# inicial, nota MIDI final, función, comportamiento al soltar la tecla).
+# Todos tienen 25 notas como máximo, que es lo que caben en las letras
+# del teclado (26).
+#
+# El comportamiento es un diccionario con `mode` (percusivo, apagable o
+# sostenido) y, según el caso, `loop` (segundos del trozo estable que se
+# repite) y `release` (caída al soltar). Los bucles caen siempre tras el
+# ataque y antes de la caída final de cada instrumento.
 INSTRUMENTS = {
-    "kalimba": ("Kalimba", "Kalimba", 60, 84, kalimba),               # C4-C6
-    "marimba": ("Marimba", "Marimba", 48, 72, marimba),               # C3-C5
+    "kalimba": (
+        "Kalimba", "Kalimba", 60, 84, kalimba,                     # C4-C6
+        {"mode": "percusivo"}
+    ),
+    "marimba": (
+        "Marimba", "Marimba", 48, 72, marimba,                     # C3-C5
+        {"mode": "percusivo"}
+    ),
     "caja_de_musica": (
-        "Caja de música", "CajaDeMusica", 72, 96, music_box           # C5-C7
+        "Caja de música", "CajaDeMusica", 72, 96, music_box,       # C5-C7
+        {"mode": "percusivo"}
     ),
     "piano_electrico": (
-        "Piano eléctrico", "PianoElectrico", 48, 72, electric_piano   # C3-C5
+        "Piano eléctrico", "PianoElectrico", 48, 72, electric_piano,
+        {"mode": "apagable", "release": 0.2}                       # C3-C5
     ),
-    "flauta": ("Flauta", "Flauta", 60, 84, flute),                    # C4-C6
-    "organo": ("Órgano", "Organo", 48, 72, organ),                    # C3-C5
+    "flauta": (
+        "Flauta", "Flauta", 60, 84, flute,                         # C4-C6
+        {"mode": "sostenido", "loop": (0.6, 1.7), "release": 0.15}
+    ),
+    "organo": (
+        "Órgano", "Organo", 48, 72, organ,                         # C3-C5
+        {"mode": "sostenido", "loop": (0.3, 1.85), "release": 0.06}
+    ),
 }
 
 
@@ -385,9 +407,11 @@ def main(names):
         )
 
     for folder in names or INSTRUMENTS:
-        display, prefix, first, last, make_note = INSTRUMENTS[folder]
+        display, prefix, first, last, make_note, behavior = INSTRUMENTS[folder]
 
-        write_instrument(folder, display, prefix, first, last, make_note)
+        write_instrument(
+            folder, display, prefix, first, last, make_note, **behavior
+        )
 
 
 if __name__ == "__main__":
