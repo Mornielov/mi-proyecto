@@ -314,6 +314,31 @@ class SoundLab(QMainWindow):
             "PIANO ROLL"
         )
 
+        # -------------------------------------------------
+        # GRABACIÓN: pad -> Piano Roll
+        # -------------------------------------------------
+        # El tempo del metrónomo del pad y el de la canción es el mismo.
+        self.sample_pad.set_bpm(self.pattern_studio.bpm_spin.value())
+        self.sample_pad.tempo_changed.connect(
+            self.pattern_studio.bpm_spin.setValue
+        )
+        self.pattern_studio.bpm_spin.valueChanged.connect(
+            self.sample_pad.set_bpm
+        )
+        self.sample_pad.send_to_piano_roll.connect(self.import_take)
+
+    def import_take(self, take):
+        """Lleva la grabación del pad al Piano Roll y lo muestra."""
+
+        ok, message = self.pattern_studio.import_take(take)
+
+        self.sample_pad.status.setText(message)
+
+        if ok:
+            # Una grabación ya pasada no se vuelve a pasar sin querer.
+            self.sample_pad.send_button.setEnabled(False)
+            self.tabs.setCurrentWidget(self.piano_roll)
+
     # -----------------------------------------------------
     # IMPORTAR SAMPLE
     # -----------------------------------------------------

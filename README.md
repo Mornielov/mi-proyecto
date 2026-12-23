@@ -117,6 +117,24 @@ pista toca con el instrumento que elijas (desplegable INSTRUMENTO).
 - Los proyectos guardan las pistas (versión 3). Los antiguos se abren con
   una sola pista y el instrumento de siempre.
 
+## Grabar lo que tocas
+
+En la pestaña INSTRUMENTOS, bajo el nombre del instrumento:
+
+1. Pulsa `● GRABAR`. Con el metrónomo activado hay un compás de cuenta
+   atrás (4 clics) y la grabación empieza en el siguiente pulso; sin
+   metrónomo empieza al instante y la primera nota que toques marca el
+   inicio.
+2. Toca con el teclado o el ratón. Pulsa `■ PARAR` al terminar. También
+   se para si cambias de pestaña.
+3. Pulsa `→ PASAR AL PIANO ROLL`. Las notas se ajustan a la semicorchea
+   más cercana y se crea una pista nueva ("Grabación 1"…) con el
+   instrumento con el que tocaste, más un patrón nuevo por compás, al
+   final del arreglo. Lo que ya había no se toca.
+
+El BPM del metrónomo es el de la canción: cambiarlo en un sitio lo cambia
+en el otro. Una nota que cruza la barra de un compás se corta en ella.
+
 ## Estructura
 
 - `src/`: código de la aplicación.

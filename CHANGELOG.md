@@ -3,6 +3,25 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.11.0
+
+- Grabación en el pad: botón `● GRABAR`, metrónomo opcional con un compás
+  de cuenta atrás (clic más agudo en el primer pulso de cada compás) y
+  BPM compartido con la canción.
+- `→ PASAR AL PIANO ROLL`: las notas se ajustan a la semicorchea más
+  cercana y se añaden como pista nueva (con el instrumento grabado) y un
+  patrón nuevo por compás al final del arreglo, sin tocar lo existente.
+  Si no caben (8 pistas o sin nombres de patrón libres) no se cambia
+  nada y se explica por qué.
+- Nuevos `src/recorder.py` (ajuste a la rejilla, sin Qt) y
+  `src/metronome.py` (plazos absolutos, como el reproductor, para que el
+  tempo no se quede corto). El metrónomo avisa de cada pulso con su hora
+  exacta, que es la referencia de la grabación.
+- Mientras se graba se bloquean el instrumento, el BPM y el metrónomo;
+  los controles de grabación no cogen el foco del teclado para que la
+  barra espaciadora no los pulse en mitad de una toma.
+- Pruebas nuevas: `test_recording.py`.
+
 ## 0.10.0
 
 - Pistas: cada canción tiene hasta 8 pistas y cada una toca con su
