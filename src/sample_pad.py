@@ -1,8 +1,9 @@
 import time
 
-from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtCore import QEvent, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QFrame,
     QGridLayout,
@@ -10,13 +11,23 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QScrollArea,
+    QSpinBox,
     QVBoxLayout,
     QWidget
 )
 
 from src.keyboard_map import bind_keys
+from src.metronome import Metronome
+from src.recorder import RecordedNote, Take
 from src.instrument_library import load_instrument_config
 from src.sample_catalog import load_instrument
+
+# Reloj de la grabación. Es una variable del módulo para que las pruebas
+# puedan sustituirlo por uno inventado.
+_now = time.perf_counter
+
+# Pulsos de cuenta atrás antes de empezar a grabar con metrónomo: un compás.
+COUNT_IN_BEATS = 4
 
 # Orden musical de las notas dentro de una octava.
 NOTE_ORDER = {
@@ -103,6 +114,13 @@ class SamplePad(QWidget):
         }
     """
 
+    # El usuario pidió pasar la grabación al Piano Roll (lleva un Take).
+    send_to_piano_roll = Signal(object)
+
+    # Cambió el tempo del metrónomo (para mantenerlo igual que el de la
+    # canción).
+    tempo_changed = Signal(int)
+
     def __init__(
         self,
         instrument,
@@ -188,6 +206,8 @@ class SamplePad(QWidget):
 
         main_layout.addLayout(header)
         main_layout.addWidget(self.status)
+
+        self._build_recording_bar(main_layout)
 
         # Los botones van en un área con scroll: un instrumento con muchas
         # notas (una guitarra, un ukelele) no cabe en la ventana.
@@ -444,6 +464,8 @@ class SamplePad(QWidget):
     def _start_note(self, index):
         """Empieza una nota (con ratón o teclado) y recuerda su voz."""
 
+        self._record_note_on(index)
+
         if index in self._held:
             return
 
@@ -454,6 +476,8 @@ class SamplePad(QWidget):
 
     def _stop_note(self, index):
         """Suelta la voz de una nota: en los sostenidos empieza a apagarse."""
+
+        self._record_note_off(index)
 
         held = self._held.pop(index, None)
 
@@ -513,6 +537,10 @@ class SamplePad(QWidget):
         # pulsado: se suelta aquí para que no quede una nota colgada.
         self.release_all()
 
+        # Tampoco se sigue grabando en otra pestaña: el metrónomo seguiría
+        # sonando sin nadie tocando.
+        self.stop_recording()
+
     def eventFilter(self, watched, event):
         kind = event.type()
 
@@ -546,6 +574,194 @@ class SamplePad(QWidget):
             return chr(key).lower()
 
         return None
+
+    # -----------------------------------------------------
+    # GRABACIÓN
+    # -----------------------------------------------------
+
+    def _build_recording_bar(self, layout):
+        # Estado de la grabación: "idle" (parado), "counting" (cuenta atrás
+        # del metrónomo) o "recording".
+        self._rec_state = "idle"
+        self._rec_notes = []
+        self._rec_open = {}
+        self._rec_t0 = 0.0
+        self.take = None
+
+        self.metronome = Metronome(self.audio_engine, self)
+        self.metronome.beat.connect(self._on_beat)
+
+        bar = QHBoxLayout()
+
+        self.rec_button = QPushButton("● GRABAR")
+        self.rec_button.setToolTip(
+            "Graba lo que toques. Con el metrónomo activado hay un compás "
+            "de cuenta atrás antes de empezar."
+        )
+
+        self.metronome_check = QCheckBox("Metrónomo")
+        self.metronome_check.setChecked(True)
+
+        self.bpm_spin = QSpinBox()
+        self.bpm_spin.setRange(30, 300)
+        self.bpm_spin.setValue(108)
+        self.bpm_spin.setSuffix(" BPM")
+
+        self.send_button = QPushButton("→ PASAR AL PIANO ROLL")
+        self.send_button.setEnabled(False)
+
+        # Ninguno de estos controles debe quedarse con el foco del
+        # teclado: con el foco en un botón, la barra espaciadora lo
+        # pulsaría en mitad de una canción.
+        for widget in (
+            self.rec_button,
+            self.metronome_check,
+            self.bpm_spin,
+            self.send_button
+        ):
+            widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+        bar.addWidget(self.rec_button)
+        bar.addWidget(self.metronome_check)
+        bar.addWidget(self.bpm_spin)
+        bar.addStretch(1)
+        bar.addWidget(self.send_button)
+
+        layout.addLayout(bar)
+
+        self.rec_button.clicked.connect(self.toggle_recording)
+        self.bpm_spin.valueChanged.connect(self.tempo_changed)
+        self.send_button.clicked.connect(self._send_take)
+
+    def set_bpm(self, bpm):
+        """Pone el tempo sin avisar (lo usa quien lo cambia desde fuera)."""
+
+        self.bpm_spin.blockSignals(True)
+        self.bpm_spin.setValue(bpm)
+        self.bpm_spin.blockSignals(False)
+
+    def toggle_recording(self):
+        if self._rec_state == "idle":
+            self.start_recording()
+
+        else:
+            self.stop_recording()
+
+    def _set_recording_controls(self, recording):
+        self.rec_button.setText("■ PARAR" if recording else "● GRABAR")
+
+        for widget in (
+            self.instrument_box, self.metronome_check, self.bpm_spin
+        ):
+            widget.setEnabled(not recording)
+
+    def start_recording(self):
+        self.take = None
+        self.send_button.setEnabled(False)
+
+        self._rec_notes = []
+        self._rec_open = {}
+
+        self._set_recording_controls(True)
+
+        if self.metronome_check.isChecked():
+            self._rec_state = "counting"
+
+            # El primer pulso suena (y llega a _on_beat) dentro de start().
+            self.metronome.start(self.bpm_spin.value(), COUNT_IN_BEATS)
+
+        else:
+            self._rec_state = "recording"
+            self._rec_t0 = _now()
+            self.status.setText("Grabando… toca; pulsa PARAR al terminar.")
+
+    def _on_beat(self, number, deadline):
+        if self._rec_state == "counting":
+
+            if number < COUNT_IN_BEATS:
+                self.status.setText(
+                    f"Cuenta atrás: {COUNT_IN_BEATS - number}"
+                )
+
+            else:
+                # El primer pulso tras la cuenta atrás es el inicio de la
+                # grabación; se usa su hora exacta, no la de este aviso.
+                self._rec_state = "recording"
+                self._rec_t0 = deadline
+                self.status.setText("Grabando… toca; pulsa PARAR al terminar.")
+
+    def stop_recording(self):
+        state = self._rec_state
+
+        if state == "idle":
+            return
+
+        self.metronome.stop()
+
+        end = _now() - self._rec_t0
+
+        if state == "recording":
+            # Las notas que siguen pulsadas terminan ahora.
+            for note, start in self._rec_open.values():
+                self._rec_notes.append(RecordedNote(note, start, end))
+
+        self._rec_open = {}
+        self._rec_state = "idle"
+
+        self._set_recording_controls(False)
+
+        notes = self._rec_notes
+        self._rec_notes = []
+
+        if state == "counting":
+            self.status.setText("Grabación cancelada.")
+
+        elif not notes:
+            self.status.setText("No se grabó ninguna nota.")
+
+        else:
+            self.take = Take(
+                notes,
+                self.bpm_spin.value(),
+                self.current_name,
+                self.metronome_check.isChecked()
+            )
+            self.send_button.setEnabled(True)
+            self.status.setText(
+                f"Grabadas {len(notes)} notas. Pulsa «PASAR AL PIANO "
+                f"ROLL» para editarlas, o graba otra vez."
+            )
+
+    def _note_name(self, index):
+        """El nombre de la nota de un botón ("C4"), o None si no tiene."""
+
+        item = self.ordered_instrument[index]
+
+        if item["octave"] is None or item["note"] not in NOTE_ORDER:
+            return None
+
+        return f"{item['note']}{item['octave']}"
+
+    def _record_note_on(self, index):
+        if self._rec_state != "recording" or index in self._rec_open:
+            return
+
+        name = self._note_name(index)
+
+        if name is not None:
+            self._rec_open[index] = (name, _now() - self._rec_t0)
+
+    def _record_note_off(self, index):
+        opened = self._rec_open.pop(index, None)
+
+        if opened is not None and self._rec_state == "recording":
+            self._rec_notes.append(
+                RecordedNote(opened[0], opened[1], _now() - self._rec_t0)
+            )
+
+    def _send_take(self):
+        if self.take is not None:
+            self.send_to_piano_roll.emit(self.take)
 
     def _config_for(self, name):
         """Comportamiento al soltar del instrumento `name` (con caché)."""

@@ -15,6 +15,7 @@ from src.pattern import (
     MAX_TRACKS, Pattern, Song, NoteEvent, Track, create_small_orbits_song
 )
 from src.instrument_banks import InstrumentBanks, note_to_midi
+from src.recorder import quantize, split_into_bars
 from src.pattern_player import PatternPlayer
 from src.app_info import APP_NAME
 from src.paths import PROJECTS_DIR
@@ -210,6 +211,85 @@ class PatternStudio(QWidget):
         self.active_track = min(index, len(self.song.tracks) - 1)
         self.refresh_tracks()
         self.song_replaced.emit()
+
+    def import_take(self, take):
+        """
+        Pasa una grabación del pad a la canción: una pista nueva con el
+        instrumento con el que se grabó y, al final del arreglo, un patrón
+        nuevo por cada compás grabado. Devuelve (ok, mensaje).
+
+        Va en pistas y patrones nuevos, sin tocar lo que ya había: grabar
+        no puede estropear una canción. Si no cabe (sin pistas o sin
+        nombres de patrón libres), no cambia nada y lo explica.
+        """
+
+        events = quantize(take)
+
+        if not events:
+            return False, "La grabación no tiene notas."
+
+        units = self.song.steps_per_bar * 2
+        bars = split_into_bars(events, units)
+
+        free = [
+            letter for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            if letter not in self.song.patterns
+        ]
+
+        if len(bars) > len(free):
+            return False, (
+                f"La grabación ocupa {len(bars)} compases y solo quedan "
+                f"{len(free)} nombres de patrón libres."
+            )
+
+        if len(self.song.tracks) >= MAX_TRACKS:
+            return False, (
+                f"Ya hay {MAX_TRACKS} pistas; quita una para añadir "
+                f"la grabación."
+            )
+
+        instrument = (
+            take.instrument if take.instrument in self.banks.names()
+            else self.banks.default_name
+        )
+
+        self.player.stop()
+
+        track_index = len(self.song.tracks)
+        recordings = sum(
+            1 for track in self.song.tracks
+            if track.name.startswith("Grabación")
+        )
+
+        self.song.tracks.append(
+            Track(f"Grabación {recordings + 1}", instrument)
+        )
+
+        steps = self.song.steps_per_bar
+
+        for name, bar in zip(free, bars):
+            for event in bar:
+                event.track = track_index
+
+            pattern = Pattern(
+                name=name, steps=[[] for _ in range(steps)], events=bar
+            )
+            self.sync_steps_from_events(pattern, refresh=False)
+
+            self.song.patterns[name] = pattern
+            self.song.arrangement.append(name)
+            self.pattern_selector.addItem(name)
+
+        self.active_track = track_index
+        self.refresh_arrangement()
+        self.refresh_tracks(rebuild_grid=False)
+        self.select_pattern(free[0])
+
+        return True, (
+            f"Grabación pasada al Piano Roll: {len(events)} notas en "
+            f"{len(bars)} compases (patrones {', '.join(free[:len(bars)])}), "
+            f"pista {track_index + 1} · {instrument}."
+        )
 
     def change_track_instrument(self, name):
         if name not in self.banks.names():
