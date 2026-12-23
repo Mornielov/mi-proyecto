@@ -120,6 +120,61 @@ def load_instrument_config(folder):
     return {"modo": mode, "bucle": loop, "liberacion": release}
 
 
+_FLATS = {"C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb"}
+_NATURALS_AND_FLATS = (
+    "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"
+)
+
+
+def split_note_name(text):
+    """
+    "Gb2" -> ("Gb", 2). Acepta sostenidos ("F#2" -> ("Gb", 2)). Devuelve
+    None si el texto no es una nota.
+    """
+
+    if not isinstance(text, str) or len(text) < 2:
+        return None
+
+    pitch = text[:2] if text[1] in ("#", "b") else text[:1]
+    pitch = _FLATS.get(pitch, pitch)
+
+    if pitch not in _NATURALS_AND_FLATS:
+        return None
+
+    try:
+        return pitch, int(text[len(pitch):])
+
+    except ValueError:
+        return None
+
+
+def load_note_overrides(folder):
+    """
+    Las notas que `instrumento.json` fija a mano en su campo "notas":
+
+        {"notas": {"bombo.wav": "C2", "caja.wav": "D2"}}
+
+    {nombre de archivo: (nota, octava)}. Sirve para sonidos sin altura
+    (una batería), donde analizar el audio no encontraría ninguna nota.
+    Una entrada que no es una nota válida se ignora.
+    """
+
+    raw = _read_json(Path(folder)).get("notas")
+
+    if not isinstance(raw, dict):
+        return {}
+
+    overrides = {}
+
+    for filename, text in raw.items():
+        parsed = split_note_name(text)
+
+        if isinstance(filename, str) and parsed is not None:
+            overrides[filename] = parsed
+
+    return overrides
+
+
 def _display_name(folder):
     """
     Nombre visible de un instrumento: el de `instrumento.json`, si no el

@@ -3,6 +3,29 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.12.0
+
+- Generador de bases: `✦ GENERAR BASE` en Pattern Studio crea batería,
+  bajo y acordes para un estilo (lofi, boom bap, trap), tonalidad y modo,
+  en pistas y patrones nuevos, sin tocar lo existente. Determinista: la
+  misma petición y versión dan la misma base.
+- `src/accompaniment.py`: acordes de séptima construidos sobre la propia
+  escala (siempre dentro de la tonalidad), colocados en el registro del
+  piano eléctrico y encadenados por cercanía; bajo sobre la fundamental;
+  batería y redoble en el último compás del bucle. Sin Qt.
+- `src/backing_dialog.py`: diálogo con el tempo habitual de cada estilo.
+- Nuevos instrumentos sintetizados (`python -m tools.generar_base`):
+  Batería (bombo, caja, palmada, hi-hat cerrado y abierto) y Bajo
+  (C1-C3, con más armónicos en los graves para que se oiga en altavoces
+  pequeños).
+- `instrumento.json` admite `"notas"` para fijar la nota de cada WAV a
+  mano (necesario en una batería, que el análisis de audio no puede
+  afinar).
+- Límites conocidos: rejilla recta (sin swing) y un solo tipo de acorde
+  por estilo.
+- Pruebas nuevas: `test_backing.py` (teoría, rangos de los instrumentos,
+  determinismo, integración y audio de cada pista).
+
 ## 0.11.0
 
 - Grabación en el pad: botón `● GRABAR`, metrónomo opcional con un compás

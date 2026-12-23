@@ -135,3 +135,44 @@ def write_instrument(
         f"{display_name}: {last_midi - first_midi + 1} notas "
         f"({note_name(first_midi)} a {note_name(last_midi)}) en {folder}"
     )
+
+
+def write_sounds(
+    folder_name,
+    display_name,
+    sounds,
+    mode="percusivo",
+    release=0.12
+):
+    """
+    Guarda sonidos sin altura (una batería) o con notas fijas.
+
+    `sounds` es {nombre de archivo sin extensión: (nota, audio)}. La nota
+    se escribe en el campo "notas" de instrumento.json, porque analizar
+    el audio de un bombo no encontraría ninguna: es lo que permite
+    ponerlos en el teclado y en el Piano Roll como cualquier otro
+    instrumento.
+    """
+
+    folder = SAMPLES_DIR / folder_name
+    folder.mkdir(parents=True, exist_ok=True)
+
+    notes = {}
+
+    for stem, (note, audio) in sounds.items():
+        filename = f"{stem}.wav"
+
+        sf.write(folder / filename, audio, SAMPLE_RATE, subtype="PCM_16")
+        notes[filename] = note
+
+    config = {"nombre": display_name, "modo": mode, "notas": notes}
+
+    if mode != "percusivo":
+        config["liberacion"] = release
+
+    (folder / "instrumento.json").write_text(
+        json.dumps(config, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
+
+    print(f"{display_name}: {len(sounds)} sonidos en {folder}")

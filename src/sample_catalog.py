@@ -7,6 +7,13 @@ from src.sample_manager import (
     load_sample
 )
 from src.sample_analyzer import analyze_sample
+from src.instrument_library import load_note_overrides
+
+_SEMITONE = {
+    "C": 0, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5,
+    "Gb": 6, "G": 7, "Ab": 8, "A": 9, "Bb": 10, "B": 11
+}
+
 
 def load_instrument(folder_path):
     """
@@ -23,6 +30,10 @@ def load_instrument(folder_path):
 
     instrument = []
 
+    # Notas fijadas a mano en instrumento.json (sonidos sin altura, como
+    # una batería): mandan sobre lo que diga el análisis.
+    overrides = load_note_overrides(folder)
+
     for file_path in sorted(folder.glob("*.wav")):
 
         sample = load_sample(
@@ -31,6 +42,16 @@ def load_instrument(folder_path):
             PROJECT_CHANNELS
         )
         analysis = analyze_sample(sample)
+
+        if file_path.name in overrides:
+            note, octave = overrides[file_path.name]
+
+            analysis["note"] = note
+            analysis["octave"] = octave
+            analysis["cents"] = 0
+            analysis["fundamental_frequency"] = (
+                440.0 * 2 ** (((octave + 1) * 12 + _SEMITONE[note] - 69) / 12)
+            )
 
         instrument.append({
             "sample": sample,

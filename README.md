@@ -135,6 +135,30 @@ En la pestaña INSTRUMENTOS, bajo el nombre del instrumento:
 El BPM del metrónomo es el de la canción: cambiarlo en un sitio lo cambia
 en el otro. Una nota que cruza la barra de un compás se corta en ella.
 
+## Generar una base
+
+En PATTERN STUDIO, `✦ GENERAR BASE` pide estilo (lofi, boom bap o trap),
+tonalidad y modo, compases del bucle, repeticiones, BPM y versión. Crea
+tres pistas nuevas (Batería, Bajo y Acordes con el piano eléctrico) y un
+patrón por compás, repetidos al final del arreglo. No toca lo que ya
+había; todo se puede editar después en el Piano Roll. "Otra versión"
+cambia las variaciones del ritmo y de la progresión de acordes sin
+cambiar el estilo; la misma versión da siempre la misma base.
+
+Necesita los instrumentos Batería y Bajo, que se generan con:
+
+```
+python -m tools.generar_base
+```
+
+Límites: la rejilla es recta (sin swing), así que el lofi y el boom bap
+suenan más rígidos que en un disco real; los acordes son siempre las
+séptimas de la escala (o tríadas en el trap).
+
+Los sonidos sin altura, como una batería, llevan sus notas escritas a
+mano en `instrumento.json` (`"notas": {"bombo.wav": "C2"}`), porque
+analizar el audio de un bombo no encontraría ninguna.
+
 ## Estructura
 
 - `src/`: código de la aplicación.

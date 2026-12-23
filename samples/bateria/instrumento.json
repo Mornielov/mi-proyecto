@@ -1,0 +1,11 @@
+{
+  "nombre": "Batería",
+  "modo": "percusivo",
+  "notas": {
+    "bombo.wav": "C2",
+    "caja.wav": "D2",
+    "palmada.wav": "Eb2",
+    "hihat_cerrado.wav": "Gb2",
+    "hihat_abierto.wav": "Bb2"
+  }
+}

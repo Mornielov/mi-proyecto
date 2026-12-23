@@ -16,6 +16,8 @@ from src.pattern import (
 )
 from src.instrument_banks import InstrumentBanks, note_to_midi
 from src.recorder import quantize, split_into_bars
+from src.accompaniment import STYLES, generate_backing
+from src.backing_dialog import BackingDialog
 from src.pattern_player import PatternPlayer
 from src.app_info import APP_NAME
 from src.paths import PROJECTS_DIR
@@ -291,6 +293,111 @@ class PatternStudio(QWidget):
             f"pista {track_index + 1} · {instrument}."
         )
 
+    # Instrumentos de las pistas de una base generada, en el orden de las
+    # pistas de generate_backing (batería, bajo, acordes). Los dos primeros
+    # los crea `python -m tools.generar_base`.
+    BACKING_INSTRUMENTS = ("Batería", "Bajo", "Piano eléctrico")
+    BACKING_TRACK_NAMES = ("Batería", "Bajo", "Acordes")
+
+    def open_backing_dialog(self):
+        dialog = BackingDialog(self.bpm_spin.value(), self)
+
+        if dialog.exec() != BackingDialog.DialogCode.Accepted:
+            return
+
+        ok, message = self.generate_backing(**dialog.values())
+
+        if not ok:
+            QMessageBox.warning(self, "Generar base", message)
+
+    def generate_backing(
+        self, style, key, mode, bars, repeats, bpm, seed
+    ):
+        """
+        Añade a la canción una base generada: tres pistas nuevas (batería,
+        bajo y acordes) y un patrón por compás, repetidos `repeats` veces
+        al final del arreglo. Devuelve (ok, mensaje). Si no cabe, no
+        cambia nada.
+        """
+
+        names = self.banks.names()
+
+        for needed in self.BACKING_INSTRUMENTS[:2]:
+            if needed not in names:
+                return False, (
+                    f"Falta el instrumento «{needed}». Créalo con "
+                    f"`python -m tools.generar_base` y reinicia."
+                )
+
+        free = [
+            letter for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            if letter not in self.song.patterns
+        ]
+
+        if bars > len(free):
+            return False, (
+                f"La base necesita {bars} patrones y solo quedan "
+                f"{len(free)} nombres libres."
+            )
+
+        if len(self.song.tracks) + 3 > MAX_TRACKS:
+            return False, (
+                f"La base necesita 3 pistas y no caben: el máximo es "
+                f"{MAX_TRACKS}."
+            )
+
+        generated = generate_backing(style, key, mode, bars, seed)
+
+        self.player.stop()
+
+        first_track = len(self.song.tracks)
+
+        for track_name, instrument in zip(
+            self.BACKING_TRACK_NAMES, self.BACKING_INSTRUMENTS
+        ):
+            self.song.tracks.append(
+                Track(
+                    track_name,
+                    instrument if instrument in names
+                    else self.banks.default_name
+                )
+            )
+
+        steps = self.song.steps_per_bar
+        created = []
+
+        for name, events in zip(free, generated):
+            for event in events:
+                event.track += first_track
+
+            pattern = Pattern(
+                name=name, steps=[[] for _ in range(steps)], events=events
+            )
+            self.sync_steps_from_events(pattern, refresh=False)
+
+            self.song.patterns[name] = pattern
+            self.pattern_selector.addItem(name)
+            created.append(name)
+
+        self.song.arrangement.extend(created * repeats)
+
+        self.bpm_spin.setValue(bpm)
+
+        self.active_track = first_track
+        self.refresh_arrangement()
+        self.refresh_tracks(rebuild_grid=False)
+        self.select_pattern(created[0])
+
+        message = (
+            f"Base {STYLES[style].label} en {key} {mode}, {bpm} BPM: "
+            f"{bars} compases × {repeats} (patrones {', '.join(created)}), "
+            f"pistas {first_track + 1}-{first_track + 3}."
+        )
+
+        self.status_label.setText(message)
+
+        return True, message
+
     def change_track_instrument(self, name):
         if name not in self.banks.names():
             return
@@ -391,6 +498,12 @@ class PatternStudio(QWidget):
 
         self.new_pattern_button = QPushButton("＋ NUEVO")
         controls.addWidget(self.new_pattern_button)
+
+        self.backing_button = QPushButton("✦ GENERAR BASE")
+        self.backing_button.setToolTip(
+            "Crea batería, bajo y acordes para un estilo y una tonalidad"
+        )
+        controls.addWidget(self.backing_button)
         controls.addStretch()
 
         self.play_button = QPushButton("▶ PLAY")
@@ -500,6 +613,7 @@ class PatternStudio(QWidget):
         self.grid.cellClicked.connect(self.edit_step)
         self.bpm_spin.valueChanged.connect(self.change_bpm)
         self.new_pattern_button.clicked.connect(self.create_pattern)
+        self.backing_button.clicked.connect(self.open_backing_dialog)
         self.play_button.clicked.connect(self.play_song)
         self.pause_button.clicked.connect(self.pause_song)
         self.stop_button.clicked.connect(self.stop_song)
