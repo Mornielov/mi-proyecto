@@ -62,6 +62,22 @@ tildes o espacios), crea en esa carpeta un `nombre.txt` con el nombre en
 la primera línea. La nota de cada WAV se detecta analizando el audio.
 Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 
+## Voz
+
+`Voz A` es una voz cantada sintética: una "a" de C3 a C6 que se mantiene
+mientras tengas la nota pulsada, con vibrato, algo de soplo y un
+deslizamiento corto al empezar. Se genera sumando armónicos filtrados
+por los formantes de la vocal (el filtro de la garganta), sin
+grabaciones:
+
+```
+python -m tools.generar_voz
+```
+
+Suena a voz sintética limpia, no a una persona real. Es la primera fase
+de un instrumento de voz con sílabas; el sintetizador ya sabe las cinco
+vocales, falta el silabario y la letra por nota.
+
 ## Instrumentos sintéticos
 
 Armónica, kalimba, marimba, caja de música, piano eléctrico, flauta y
