@@ -3,6 +3,12 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.13.1
+
+- Web: `favicon.ico` y los iconos de la aplicación van ahora en git. Al
+  abrir la web en local el navegador pedía `/favicon.ico` y daba 404, y
+  sin iconos el service worker no podía guardar la aplicación.
+
 ## 0.13.0
 
 - Versión web del pad (`web/`): instrumentos, notas que aguantan,
