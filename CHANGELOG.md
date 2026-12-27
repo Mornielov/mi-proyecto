@@ -3,6 +3,14 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.15.0
+
+- Primer instrumento de voz: "Voz A" (C3 a C6, notas que se mantienen),
+  generado por síntesis de formantes en `tools/generar_voz.py`, con
+  vibrato tardío, soplo, deslizamiento al atacar y brillo de cantante.
+  La tabla del sintetizador ya incluye las cinco vocales para las
+  siguientes fases (todo el silabario, letra por nota).
+
 ## 0.14.0
 
 - Swing y humanización en PATTERN STUDIO (escala MPC: 50 % recto, 75 %
