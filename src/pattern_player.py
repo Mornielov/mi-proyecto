@@ -2,6 +2,7 @@
 import time
 
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
+from PySide6.QtWidgets import QApplication
 
 from functools import partial
 
@@ -102,9 +103,42 @@ class PatternPlayer(QObject):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self._advance)
 
+    def _warm_up(self, song):
+        """
+        Prepara las sílabas cantadas antes de que empiece la música.
+
+        La voz se sintetiza la primera vez que suena cada pareja de
+        sílaba y nota (~0,15 s). Hacerlo en pleno compás retrasaría
+        notas y haría tartamudear el tempo, así que se hace todo antes.
+        """
+
+        needed = set()
+
+        for name in set(song.arrangement):
+            for event in song.patterns[name].events:
+                if event.lyric and event.track < len(song.tracks):
+                    needed.add((
+                        song.tracks[event.track].instrument,
+                        event.note, event.lyric
+                    ))
+
+        if not needed:
+            return
+
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+
+        try:
+            for instrument, note, lyric in needed:
+                self.banks.voice(instrument, note, lyric)
+
+        finally:
+            QApplication.restoreOverrideCursor()
+
     def start(self, song, loop=False):
         self.stop()
         self._generation += 1
+
+        self._warm_up(song)
 
         self.song = song
         self.loop = loop
@@ -227,7 +261,7 @@ class PatternPlayer(QObject):
         track = tracks[event.track] if event.track < len(tracks) else None
         instrument = track.instrument if track is not None else None
 
-        voice = self.banks.voice(instrument, event.note)
+        voice = self.banks.voice(instrument, event.note, event.lyric)
 
         if voice is None:
             key = (instrument, event.note)

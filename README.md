@@ -64,19 +64,29 @@ Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 
 ## Voz
 
-`Voz A` es una voz cantada sintética: una "a" de C3 a C6 que se mantiene
-mientras tengas la nota pulsada, con vibrato, algo de soplo y un
-deslizamiento corto al empezar. Se genera sumando armónicos filtrados
-por los formantes de la vocal (el filtro de la garganta), sin
-grabaciones:
+`Voz` es una voz cantada sintética que canta sílabas japonesas, de C3 a
+C6 y con las notas que se mantienen mientras las tengas pulsadas. No
+usa grabaciones ni WAV: cada sílaba se sintetiza (vocal con sus
+formantes, consonante con ruido y transiciones, vibrato, soplo) la
+primera vez que suena y se guarda en memoria (`src/voice_synth.py`).
 
-```
-python -m tools.generar_voz
-```
+- Sin letra, una nota canta "a". En el pad, la voz es esa "a".
+- En el Piano Roll, **doble clic en una nota** para escribirle su sílaba,
+  o el botón **LETRA…** para escribir la letra entera de la pista: las
+  sílabas se reparten por orden entre sus notas.
+- Se escribe en romaji (`ha ru no hi`) o en kana (`はるのひ`, `カ`, `きゃ`).
+  Una `ー` o un `-` repite la vocal anterior: `ka -` = `ka a`. La `n`
+  suelta (ん) sostiene un sonido nasal.
+- Están el silabario completo, las sonoras (が, ざ, だ, ば), las con
+  `ぱ` y las combinadas (きゃ, しゅ, ちょ…).
+- La letra se guarda con el proyecto y suena también al exportar. Antes
+  de empezar a reproducir, la app prepara las sílabas que van a sonar
+  (puede tardar unos segundos la primera vez).
 
-Suena a voz sintética limpia, no a una persona real. Es la primera fase
-de un instrumento de voz con sílabas; el sintetizador ya sabe las cinco
-vocales, falta el silabario y la letra por nota.
+Límites: suena a voz sintética limpia, no a una persona real. La
+consonante cae justo donde empieza la nota, así que la vocal llega unas
+centésimas después del tiempo. Las letras no cambian la duración de la
+sílaba: una nota más larga solo mantiene la vocal.
 
 ## Instrumentos sintéticos
 

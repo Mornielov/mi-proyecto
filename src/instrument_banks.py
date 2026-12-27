@@ -13,7 +13,7 @@ No usa Qt, así que se puede probar sin abrir ninguna ventana.
 
 from typing import NamedTuple, Optional
 
-from src.instrument_library import load_instrument_config
+from src.instrument_library import is_voice_folder, load_instrument_config
 from src.sample_catalog import load_instrument
 from src.sample_processor import trim_sample
 
@@ -223,10 +223,21 @@ class InstrumentBanks:
             )
         )
 
-    def voice(self, name, note):
+    def is_voice(self, name):
+        """True si el instrumento es la voz sintetizada (con sílabas)."""
+
+        name = self.canonical(name)
+
+        return name in self.library and is_voice_folder(self.library[name])
+
+    def voice(self, name, note, lyric=""):
         """
         Qué tocar para `note` en el instrumento `name`, o None si el
         instrumento no puede tocarla (ver resolve_note).
+
+        `lyric` es la sílaba de la nota. Solo la usa la voz; en los
+        demás instrumentos se ignora (una letra que se quedó en una
+        nota no rompe nada si se cambia la pista a un piano).
         """
 
         name = self.canonical(name)
@@ -236,9 +247,15 @@ class InstrumentBanks:
             return None
 
         config = self.config(name)
+        sample = self._bank(name)[played]
+
+        if lyric and self.is_voice(name):
+            from src.voice_bank import syllable_sample
+
+            sample = syllable_sample(note_to_midi(played), lyric)
 
         return Voice(
-            self._bank(name)[played],
+            sample,
             config["modo"],
             config["bucle"],
             config["liberacion"],

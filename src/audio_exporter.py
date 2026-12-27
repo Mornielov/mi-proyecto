@@ -107,7 +107,8 @@ def render_song(song, banks, volume=1.0, gate_by_duration=False):
 
             voice = banks.voice(
                 track.instrument if track is not None else None,
-                event.note
+                event.note,
+                event.lyric
             )
 
             if voice is None:

@@ -3,6 +3,22 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.16.0
+
+- La voz canta sílabas: vocales, consonantes (silabario japonés completo,
+  sonoras, semisonoras y combinadas como kya) y la "n" suelta. Cada
+  nota puede llevar una sílaba (`NoteEvent.lyric`), escrita en romaji,
+  hiragana o katakana. Se guarda en el proyecto (clave opcional) y suena
+  al exportar.
+- Piano Roll: doble clic en una nota para escribir su sílaba y botón
+  LETRA… para repartir una letra entera por las notas de la pista. Las
+  notas con letra muestran la sílaba.
+- La voz ya no son WAV en el repositorio: se sintetiza al vuelo
+  (`src/voice_synth.py`, `src/voice_bank.py`) y se guarda en memoria. El
+  reproductor prepara las sílabas antes de empezar para no retrasar
+  notas. Sustituye al instrumento "Voz A" de 0.15.0 (ahora, "Voz").
+- `src/lyrics.py`: lector de letras (romaji, kana, vocales largas).
+
 ## 0.15.0
 
 - Primer instrumento de voz: "Voz A" (C3 a C6, notas que se mantienen),

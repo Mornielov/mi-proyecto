@@ -790,7 +790,8 @@ class PatternStudio(QWidget):
                         event_start,
                         target_start - event_start,
                         event.velocity,
-                        event.track
+                        event.track,
+                        event.lyric
                     )
                 )
 
@@ -802,7 +803,8 @@ class PatternStudio(QWidget):
                         target_end,
                         event_end - target_end,
                         event.velocity,
-                        event.track
+                        event.track,
+                        event.lyric
                     )
                 )
 
@@ -1105,7 +1107,13 @@ class PatternStudio(QWidget):
                             "start": event.start,
                             "duration": event.duration,
                             "velocity": event.velocity,
-                            "track": event.track
+                            "track": event.track,
+                            # Solo si la hay: los proyectos sin voz
+                            # quedan igual que antes.
+                            **(
+                                {"lyric": event.lyric}
+                                if event.lyric else {}
+                            )
                         }
                         for event in pattern.events
                     ]
@@ -1296,6 +1304,12 @@ class PatternStudio(QWidget):
                     start = raw_event.get("start")
                     duration = raw_event.get("duration")
                     velocity = raw_event.get("velocity", 1.0)
+                    lyric = raw_event.get("lyric", "")
+
+                    if not isinstance(lyric, str):
+                        raise ValueError(
+                            "La letra de una nota no es válida."
+                        )
 
                     self._check_note_name(note)
 
@@ -1348,7 +1362,8 @@ class PatternStudio(QWidget):
                             start,
                             duration,
                             float(velocity),
-                            track
+                            track,
+                            lyric
                         )
                     )
 

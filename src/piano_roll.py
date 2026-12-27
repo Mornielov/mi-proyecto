@@ -1,9 +1,11 @@
 from PySide6.QtGui import QPainter, QColor, QPen, QBrush
 
+from src.lyrics import assign_lyrics, normalize_syllable, split_lyrics
 from src.pattern import NoteEvent
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSlider,
-    QScrollArea, QSizePolicy, QComboBox
+    QScrollArea, QSizePolicy, QComboBox, QPushButton, QInputDialog,
+    QMessageBox
 )
 from PySide6.QtCore import Qt, Signal, QSize, QSignalBlocker
 
@@ -18,6 +20,7 @@ class PianoRollCanvas(QWidget):
     """Cuadrícula editable: cada columna representa una semicorchea."""
 
     changed = Signal()
+    lyric_requested = Signal(object)
 
     LEFT_GUTTER = 58
     TOP_GUTTER = 28
@@ -243,7 +246,9 @@ class PianoRollCanvas(QWidget):
                 painter.drawText(
                     x + 5,
                     y + height - 6,
-                    note_event.note
+                    # Con letra se ve la sílaba, que es lo que importa
+                    # al cantar; la altura ya la dice la fila.
+                    note_event.lyric or note_event.note
                 )
 
         painter.end()
@@ -319,6 +324,17 @@ class PianoRollCanvas(QWidget):
             self.new_event = True
 
         self.update()
+
+    def mouseDoubleClickEvent(self, event):
+        if self.pattern is None or event.button() != Qt.MouseButton.LeftButton:
+            return
+
+        hit, _ = self._hit_test(
+            int(event.position().x()), int(event.position().y())
+        )
+
+        if hit is not None:
+            self.lyric_requested.emit(hit)
 
     def mouseMoveEvent(self, event):
         if self.pattern is None or self.drag_mode is None:
@@ -456,6 +472,14 @@ class PianoRoll(QWidget):
         )
         controls.addWidget(self.track_selector)
 
+        self.lyrics_button = QPushButton("LETRA…")
+        self.lyrics_button.setToolTip(
+            "Escribe la letra de la pista de voz: las sílabas se reparten "
+            "por orden entre sus notas. También: doble clic en una nota."
+        )
+        self.lyrics_button.clicked.connect(self.ask_lyrics)
+        controls.addWidget(self.lyrics_button)
+
         controls.addStretch()
 
         controls.addWidget(QLabel("ZOOM"))
@@ -469,6 +493,7 @@ class PianoRoll(QWidget):
 
         self.canvas = PianoRollCanvas()
         self.canvas.changed.connect(self.on_events_changed)
+        self.canvas.lyric_requested.connect(self.ask_note_lyric)
 
         self.scroll = QScrollArea()
         self.scroll.setWidget(self.canvas)
@@ -481,6 +506,7 @@ class PianoRoll(QWidget):
         self.help_label = QLabel(
             "Clic: crear nota  ·  Arrastrar: mover o alargar  ·  "
             "Arrastrar el borde derecho: cambiar duración  ·  Supr: eliminar  ·  "
+            "Doble clic: sílaba de la voz  ·  "
             "Las notas atenuadas son de otras pistas"
         )
         self.help_label.setStyleSheet("color:#a9c2b1;padding:5px;")
@@ -535,6 +561,92 @@ class PianoRoll(QWidget):
     def canvas_zoom(self, value):
         self.canvas.set_zoom(value)
 
+
+    # --- Letra de la voz --------------------------------------------
+
+    def set_note_lyric(self, note_event, text):
+        """
+        Pone la sílaba de una nota (vacía la quita). Devuelve None si
+        salió bien o el texto del error. Es la parte sin diálogos, para
+        poder probarla.
+        """
+
+        text = text.strip()
+
+        try:
+            note_event.lyric = normalize_syllable(text) if text else ""
+
+        except ValueError:
+            return f"«{text}» no es una sílaba japonesa que sepa cantar."
+
+        self.on_events_changed()
+        self.canvas.update()
+
+        return None
+
+    def ask_note_lyric(self, note_event):
+        text, accepted = QInputDialog.getText(
+            self, "Sílaba",
+            "Sílaba de esta nota (ka, shi, tsu, か, ん…; vacío = a):",
+            text=note_event.lyric
+        )
+
+        if not accepted:
+            return
+
+        error = self.set_note_lyric(note_event, text)
+
+        if error:
+            QMessageBox.warning(self, "Letra", error)
+
+    def apply_lyrics(self, text):
+        """
+        Reparte la letra entre las notas de la pista activa del patrón.
+        Devuelve (mensaje, correcto) para mostrarlo.
+        """
+
+        if self.pattern is None:
+            return "No hay patrón.", False
+
+        try:
+            syllables = split_lyrics(text)
+
+        except ValueError as error:
+            return str(error), False
+
+        track = self.pattern_studio.active_track
+        events = [e for e in self.pattern.events if e.track == track]
+
+        placed, without, extra = assign_lyrics(events, syllables)
+
+        self.on_events_changed()
+        self.canvas.update()
+
+        message = f"{placed} sílabas puestas."
+
+        if without:
+            message += f" Quedan {without} notas sin sílaba nueva."
+
+        if extra:
+            message += f" Sobran {extra} sílabas: faltan notas."
+
+        return message, True
+
+    def ask_lyrics(self):
+        text, accepted = QInputDialog.getMultiLineText(
+            self, "Letra",
+            "Sílabas en romaji separadas por espacios, o en kana "
+            "(はるのひ). Una «ー» o «-» alarga la vocal anterior:",
+        )
+
+        if not accepted or not text.strip():
+            return
+
+        message, ok = self.apply_lyrics(text)
+
+        (QMessageBox.information if ok else QMessageBox.warning)(
+            self, "Letra", message
+        )
 
     def on_events_changed(self):
         if self.pattern is None:
