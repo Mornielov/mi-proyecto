@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0e1714">
+  <title>Mi Sound Lab</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Mi Sound Lab <small id="version"></small></h1>
+
+    <div class="controls">
+      <label>
+        Instrumento
+        <select id="instrument" aria-label="Instrumento"></select>
+      </label>
+      <button id="own-samples" type="button">＋ Mis samples</button>
+      <button id="install" type="button" hidden>Instalar</button>
+      <input id="own-input" type="file" accept="audio/*" multiple hidden>
+    </div>
+  </header>
+
+  <p id="status" role="status">Cargando…</p>
+
+  <main id="pad" class="pad loading" aria-label="Notas"></main>
+
+  <footer>
+    En el teclado, una letra es una nota, de grave a agudo: Q W E R T Y…
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

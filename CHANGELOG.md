@@ -3,6 +3,23 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.13.0
+
+- Versión web del pad (`web/`): instrumentos, notas que aguantan,
+  pantalla táctil con varios dedos, teclado, carga de tus propios samples
+  y aplicación instalable (PWA) que funciona sin conexión.
+- `web/engine.js`: motor de audio con Web Audio. Mismos tres modos que el
+  de escritorio (percusivo, apagable, sostenido) y límite de 32 voces.
+  Todo recibe la hora (`when`), así que servirá también para un
+  secuenciador y se prueba renderizando sin sonar.
+- `tools/construir_web.py`: convierte `samples/` para el navegador
+  (mono, 16 bits, notas largas recortadas a 6 s, bucles ya empalmados con
+  `make_loop`), y genera el catálogo, el service worker y los iconos.
+- Publicación automática en GitHub Pages (`.github/workflows/web.yml`).
+- Pruebas nuevas: `test_web.py`, incluida la comprobación en Chromium de
+  que una nota sostenida dura más que su sample, sin baches ni clics, y
+  cae a silencio al soltar.
+
 ## 0.12.0
 
 - Generador de bases: `✦ GENERAR BASE` en Pattern Studio crea batería,

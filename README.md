@@ -159,6 +159,48 @@ Los sonidos sin altura, como una batería, llevan sus notas escritas a
 mano en `instrumento.json` (`"notas": {"bombo.wav": "C2"}`), porque
 analizar el audio de un bombo no encontraría ninguna.
 
+## Versión web (tablet, móvil, cualquier navegador)
+
+La carpeta `web/` es una versión del pad que corre en el navegador y se
+puede instalar como aplicación en Android, iPad o PC. Tiene los mismos
+instrumentos y el mismo comportamiento de las notas (aguantan mientras
+las mantienes pulsadas), con pantalla táctil, varios dedos a la vez y
+teclado (Q W E R T Y…, de grave a agudo). `＋ Mis samples` carga
+tus propios audios desde el dispositivo, sin subirlos a ningún sitio.
+
+Por ahora es solo el pad: Pattern Studio, Piano Roll, grabación y
+generador de bases siguen siendo de escritorio.
+
+**Probarla en tu ordenador**
+
+```powershell
+python -m tools.construir_web
+python -m http.server -d web 8000
+```
+
+y abre http://localhost:8000. `construir_web` convierte `samples/` para
+el navegador (mono, 16 bits, notas sostenidas con el bucle ya empalmado)
+y crea `web/instrumentos.json`, el service worker y los iconos; nada de
+eso va a git.
+
+**Probarla en la tablet sin publicarla:** con el servidor anterior en
+marcha, abre en la tablet `http://<IP-de-tu-PC>:8000` (misma wifi). Suena y
+se toca igual, pero Android solo deja "instalar" la aplicación desde una
+dirección https, que es lo que da la publicación en GitHub Pages.
+
+**Publicarla (una sola vez):**
+
+1. En GitHub: repositorio > Settings > Pages > "Build and deployment" >
+   Source: **GitHub Actions**.
+2. Mezcla en master. `.github/workflows/web.yml` la construye y publica
+   sola (pestaña Actions); tarda un par de minutos.
+3. Queda en `https://<tu-usuario>.github.io/<repositorio>/`.
+4. En la tablet, abre esa dirección en Chrome > menú ⋮ > "Instalar
+   aplicación" (o "Añadir a la pantalla de inicio"). Después de usar un
+   instrumento una vez, funciona sin conexión.
+
+Solo se publican los samples que están en el repositorio.
+
 ## Estructura
 
 - `src/`: código de la aplicación.
