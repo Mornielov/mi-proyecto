@@ -7,7 +7,7 @@ from src.sample_manager import (
     load_sample
 )
 from src.sample_analyzer import analyze_sample
-from src.instrument_library import load_note_overrides
+from src.instrument_library import is_voice_folder, load_note_overrides
 
 _SEMITONE = {
     "C": 0, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5,
@@ -27,6 +27,13 @@ def load_instrument(folder_path):
         raise FileNotFoundError(
             f"No existe la carpeta: {folder}"
         )
+
+    # La voz no tiene WAV: se sintetiza (ver voice_bank.py). Se importa
+    # aquí para que quien no usa la voz no cargue el sintetizador.
+    if is_voice_folder(folder):
+        from src.voice_bank import default_catalog
+
+        return default_catalog()
 
     instrument = []
 

@@ -1,9 +1,10 @@
 {
-  "nombre": "Voz A",
+  "nombre": "Voz",
   "modo": "sostenido",
   "bucle": [
     0.9,
     1.9909
   ],
-  "liberacion": 0.18
+  "liberacion": 0.18,
+  "voz": true
 }

@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 
 from src.feel import SWING_MAX, SWING_MIN
+from src.lyrics import normalize_syllable
 
 
 @dataclass
@@ -15,6 +16,8 @@ class NoteEvent:
     velocity: intensidad de la nota, entre 0.0 y 1.0.
     track: pista a la que pertenece (posición en Song.tracks). Decide con
            qué instrumento suena.
+    lyric: sílaba japonesa que canta la nota (solo la voz la usa; ver
+           lyrics.py). Vacía: la voz canta una "a".
     """
 
     note: str
@@ -22,8 +25,14 @@ class NoteEvent:
     duration: int = 1
     velocity: float = 1.0
     track: int = 0
+    lyric: str = ""
 
     def __post_init__(self):
+        # La sílaba que canta la voz; se guarda siempre en romaji
+        # canónico, aunque se haya escrito en kana. Vacía: canta "a".
+        if self.lyric:
+            self.lyric = normalize_syllable(self.lyric)
+
         if not self.note or not isinstance(self.note, str):
             raise ValueError("La nota debe tener un nombre válido.")
 

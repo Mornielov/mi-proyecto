@@ -31,7 +31,8 @@ DEFAULT_INSTRUMENT_NAME = "Steel Tongue Drum"
 
 
 def _has_wavs(folder):
-    return any(folder.glob("*.wav"))
+    # Una carpeta de voz no lleva WAV: se sintetiza (ver voice_bank.py).
+    return any(folder.glob("*.wav")) or is_voice_folder(folder)
 
 
 # Qué hace una nota al soltar la tecla (ver AudioEngine.trigger):
@@ -41,6 +42,12 @@ def _has_wavs(folder):
 MODES = ("percusivo", "apagable", "sostenido")
 
 DEFAULT_RELEASE_SECONDS = 0.12
+
+
+def is_voice_folder(folder):
+    """True si `instrumento.json` dice {"voz": true} (voz sintetizada)."""
+
+    return _read_json(Path(folder)).get("voz") is True
 
 
 def _read_json(folder):
