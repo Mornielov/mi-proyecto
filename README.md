@@ -151,9 +151,17 @@ Necesita los instrumentos Batería y Bajo, que se generan con:
 python -m tools.generar_base
 ```
 
-Límites: la rejilla es recta (sin swing), así que el lofi y el boom bap
-suenan más rígidos que en un disco real; los acordes son siempre las
-séptimas de la escala (o tríadas en el trap).
+Cada estilo propone también su **swing** (lofi 60 %, boom bap 58 %, trap
+recto) y su **humanización**. El swing retrasa las semicorcheas impares
+con la escala habitual de las MPC (50 % recto, 66,7 % tresillo, 75 %
+máximo) y la humanización añade a cada nota un retraso de hasta 20 ms y
+algo menos de fuerza, siempre igual para la misma nota (no cambia entre
+reproducciones). Ambos están en la cabecera de PATTERN STUDIO, se guardan
+con el proyecto y también cuentan al exportar el audio. Las notas
+escritas no cambian: el efecto se aplica al sonar.
+
+Límites: los acordes son siempre las séptimas de la escala (o tríadas en
+el trap).
 
 Los sonidos sin altura, como una batería, llevan sus notas escritas a
 mano en `instrumento.json` (`"notas": {"bombo.wav": "C2"}`), porque

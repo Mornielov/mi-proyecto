@@ -139,10 +139,24 @@ def test_each_style_has_its_own_character():
             for bar in bars
         ]
 
-    # Trap: hi-hat en cada semicorchea; los demás, en corcheas.
+    # Trap: hi-hat en cada semicorchea. Lofi y boom bap: en cada corchea,
+    # más algunas semicorcheas fantasma muy suaves (las que el swing
+    # retrasa).
     assert hits("trap", HAT)[0] == 16
-    assert hits("lofi", HAT)[0] == 8
-    assert hits("boom bap", HAT)[0] == 8
+
+    for style in ("lofi", "boom bap"):
+        for bar in generate_backing(style, "A", "menor", 4, 1):
+            hats = [e for e in bar if e.note == HAT]
+
+            assert sum(1 for e in hats if e.start % 2 == 0) == 8
+            assert all(e.velocity <= 0.25 for e in hats if e.start % 2)
+
+    ghosts = sum(
+        1
+        for bar in generate_backing("boom bap", "A", "menor", 4, 1)
+        for e in bar if e.note == HAT and e.start % 2
+    )
+    assert ghosts > 0
 
     # Caja en el 2 y el 4 (unidades 4 y 12), o en el 3 en el trap.
     for style in ("lofi", "boom bap"):
@@ -365,3 +379,17 @@ def test_the_dialog_proposes_each_styles_tempo(app):
 
     assert dialog.values()["bpm"] == STYLES["trap"].bpm
     assert dialog.values()["style"] == "trap"
+    assert dialog.values()["swing"] == STYLES["trap"].swing
+    assert dialog.values()["humanize"] == STYLES["trap"].humanize
+
+
+def test_the_base_sets_the_songs_feel(studio):
+    ok, _ = studio.generate_backing(**{**ARGS, "style": "lofi"})
+    assert ok
+    assert studio.song.swing == STYLES["lofi"].swing
+    assert studio.swing_spin.value() == STYLES["lofi"].swing
+    assert studio.song.humanize == pytest.approx(STYLES["lofi"].humanize)
+
+    ok, _ = studio.generate_backing(**ARGS, swing=55, humanize=0.0)
+    assert ok
+    assert studio.song.swing == 55 and studio.song.humanize == 0.0

@@ -3,6 +3,9 @@ import time
 
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
 
+from functools import partial
+
+from src.feel import humanize, swing_delay
 from src.instrument_banks import InstrumentBanks
 
 
@@ -65,6 +68,11 @@ class PatternPlayer(QObject):
         # Notas que ningún instrumento puede tocar, para avisar una vez.
         self._warned_missing = set()
 
+        # Cambia al empezar y al parar: las notas con retraso que aún no
+        # han sonado comprueban que siguen siendo de esta reproducción.
+        self._generation = 0
+        self._delayed_timers = []
+
         self.song = None
         self.arrangement_index = 0
 
@@ -96,6 +104,7 @@ class PatternPlayer(QObject):
 
     def start(self, song, loop=False):
         self.stop()
+        self._generation += 1
 
         self.song = song
         self.loop = loop
@@ -119,8 +128,20 @@ class PatternPlayer(QObject):
         self._schedule()
 
     def _tick_seconds(self):
-        # Cada paso antiguo equivale a dos semicorcheas.
-        return self.song.step_duration / 2
+        """
+        Segundos desde el tick actual hasta el siguiente.
+
+        Sin swing todos duran lo mismo (una semicorchea). Con swing las
+        semicorcheas se agrupan por parejas: de la primera a la segunda
+        pasa un poco más y de la segunda a la primera de la pareja
+        siguiente, un poco menos (ver feel.py). La pareja entera dura
+        siempre lo mismo, así que el tempo no cambia.
+        """
+
+        unit = self.song.step_duration / 2
+        delay = swing_delay(self.song.swing)
+
+        return unit * (1 + delay if self.tick_index % 2 == 0 else 1 - delay)
 
     def _schedule(self):
         """Programa el temporizador hasta el plazo del siguiente tick."""
@@ -160,7 +181,47 @@ class PatternPlayer(QObject):
 
         self._pending_releases = []
 
-    def _play_event(self, event):
+    def _play_event(self, event, pattern_name=None):
+        delay, softer = humanize(
+            pattern_name, self.arrangement_index, event, self.song.humanize
+        )
+
+        due = self._absolute_tick + event.duration
+
+        # Con humanización la nota se retrasa unos milisegundos. Un
+        # temporizador de Qt no es tan preciso, así que los retrasos
+        # imperceptibles (menos de 2 ms) se tocan en el momento.
+        if delay >= 0.002:
+            # PySide no permite elegir el tipo de temporizador junto con
+            # una función, así que se crea el QTimer a mano: con el tipo
+            # "preciso" el retraso no se redondea a 5 ms como en el
+            # temporizador grueso. Se guarda en una lista para que no lo
+            # recoja el recolector antes de dispararse.
+            timer = QTimer(self)
+            timer.setTimerType(Qt.TimerType.PreciseTimer)
+            timer.setSingleShot(True)
+            timer.timeout.connect(
+                partial(self._fire_delayed, timer, event, softer, due,
+                        self._generation)
+            )
+            self._delayed_timers.append(timer)
+            timer.start(round(delay * 1000))
+            return
+
+        self._play_event_now(event, softer, due, self._generation)
+
+    def _fire_delayed(self, timer, event, softer, due_tick, generation):
+        if timer in self._delayed_timers:
+            self._delayed_timers.remove(timer)
+
+        timer.deleteLater()
+        self._play_event_now(event, softer, due_tick, generation)
+
+    def _play_event_now(self, event, softer, due_tick, generation):
+        # La reproducción pudo pararse (o reiniciarse) mientras esperaba.
+        if generation != self._generation or not self._running:
+            return
+
         tracks = self.song.tracks
 
         track = tracks[event.track] if event.track < len(tracks) else None
@@ -184,7 +245,7 @@ class PatternPlayer(QObject):
             # Suena entera, salvo que se pida cortarla por duración.
             self.audio_engine.trigger(
                 voice.sample,
-                velocity=event.velocity,
+                velocity=event.velocity * softer,
                 duration=self._event_seconds(event)
             )
 
@@ -192,16 +253,14 @@ class PatternPlayer(QObject):
 
         voice_id = self.audio_engine.trigger(
             voice.sample,
-            velocity=event.velocity,
+            velocity=event.velocity * softer,
             mode=voice.mode,
             loop=voice.loop,
             release_seconds=voice.release
         )
 
         if voice_id is not None:
-            self._pending_releases.append(
-                (self._absolute_tick + event.duration, voice_id)
-            )
+            self._pending_releases.append((due_tick, voice_id))
 
     def _get_current_pattern(self):
         pattern_name = self.song.arrangement[
@@ -224,7 +283,7 @@ class PatternPlayer(QObject):
             if event.start != self.tick_index:
                 continue
 
-            self._play_event(event)
+            self._play_event(event, pattern_name)
 
         self.position_changed.emit(
             self.arrangement_index,
@@ -319,6 +378,15 @@ class PatternPlayer(QObject):
 
     def stop(self):
         self.timer.stop()
+        self._generation += 1
+
+        # Las notas retrasadas que aún no sonaron se cancelan con la
+        # parada; el contador de generación es la red de seguridad.
+        for delayed in self._delayed_timers:
+            delayed.stop()
+            delayed.deleteLater()
+
+        self._delayed_timers = []
 
         self._running = False
         self._remaining_s = None
