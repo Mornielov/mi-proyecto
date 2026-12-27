@@ -5,14 +5,16 @@ Desde la raíz del proyecto:
 
     python -m tools.construir_web
 
-Genera, dentro de web/ (todo ello fuera de git: se rehace cuando hace
-falta, y en GitHub lo hace la publicación automática):
+Genera, dentro de web/ (salvo los iconos, todo ello fuera de git: se rehace
+cuando hace falta, y en GitHub lo hace la publicación automática):
 
 - samples/<instrumento>/<nota>.wav: los samples listos para el navegador.
 - instrumentos.json: qué instrumentos hay, su comportamiento y el
   archivo de cada nota.
 - sw.js: el service worker (de sw.template.js, con la versión puesta).
-- icons/: los iconos de la aplicación instalable.
+- icons/ y favicon.ico: los iconos de la aplicación instalable. Estos
+  SÍ van a git (son pequeños): si faltaran, el navegador daría un 404 en
+  el favicon y el service worker no podría guardar la aplicación entera.
 
 QUÉ SE CAMBIA RESPECTO A LOS SAMPLES DE ESCRITORIO, Y POR QUÉ
 - Mono y 16 bits: la mitad de peso. Una tablet descarga cada instrumento
@@ -164,6 +166,14 @@ def build_icons(out_dir):
             )
 
         image.save(icons / f"icon-{size}.png")
+
+        if size == 192:
+            # Los navegadores piden /favicon.ico por su cuenta en cuanto la
+            # página no lo declara o falla; con el archivo no hay 404.
+            image.save(
+                out_dir / "favicon.ico",
+                sizes=[(16, 16), (32, 32), (48, 48)]
+            )
 
 
 def build(out_dir=WEB_DIR, only=None):

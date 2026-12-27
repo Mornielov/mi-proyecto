@@ -14,7 +14,7 @@ const CACHE = "mi-sound-lab-__VERSION__";
 const SHELL = [
   "./", "index.html", "style.css", "app.js", "engine.js",
   "instrumentos.json", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png",
+  "favicon.ico", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {

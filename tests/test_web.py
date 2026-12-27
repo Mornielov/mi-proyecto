@@ -149,6 +149,24 @@ def test_service_worker_gets_the_app_version_and_icons_exist(site):
         )
 
 
+def test_the_favicon_exists_and_the_committed_icons_match_the_build(site):
+    from PIL import Image
+
+    assert Image.open(site / "favicon.ico").size[0] >= 16
+
+    # Los iconos de git (web/icons) tienen que ser los que genera el
+    # build: si se cambia el dibujo hay que volver a subirlos.
+    for size in (192, 512):
+        built = (site / "icons" / f"icon-{size}.png").read_bytes()
+        committed = (
+            PROJECT_ROOT / "web" / "icons" / f"icon-{size}.png"
+        ).read_bytes()
+
+        assert built == committed, "ejecuta python -m tools.construir_web"
+
+    assert (PROJECT_ROOT / "web" / "favicon.ico").exists()
+
+
 def test_the_manifest_points_to_icons_that_the_build_makes(site):
     manifest = json.loads((site / "manifest.webmanifest").read_text("utf-8"))
 

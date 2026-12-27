@@ -10,6 +10,5 @@ audio_debug.log
 
 # Versión web: se genera con python -m tools.construir_web
 web/samples/
-web/icons/
 web/instrumentos.json
 web/sw.js
