@@ -79,9 +79,11 @@ class BackingDialog(QDialog):
         seed_row.addWidget(self.seed_spin)
 
         other = QPushButton("Otra versión")
-        other.clicked.connect(
-            lambda: self.seed_spin.setValue(self.seed_spin.value() % 999 + 1)
-        )
+
+        # Un método y no una lambda: una lambda que guarda `self` crea un
+        # ciclo de referencias que Python limpia al salir, cuando Qt ya se
+        # ha cerrado, y eso bloquea el programa al terminar.
+        other.clicked.connect(self._next_seed)
         seed_row.addWidget(other)
 
         form.addRow("Versión", seed_row)
@@ -101,6 +103,9 @@ class BackingDialog(QDialog):
         # Cada estilo propone su tempo habitual. Se conecta al final para
         # que rellenar el desplegable no cambie el BPM que nos pasaron.
         self.style_box.currentIndexChanged.connect(self._propose_tempo)
+
+    def _next_seed(self):
+        self.seed_spin.setValue(self.seed_spin.value() % 999 + 1)
 
     def _propose_tempo(self):
         self.bpm_spin.setValue(STYLES[self.style_box.currentData()].bpm)

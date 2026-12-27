@@ -1,0 +1,58 @@
+# Publica la versión web en GitHub Pages cada vez que cambia algo que la
+# afecta en master. Requiere, una sola vez, en el repositorio:
+#   Settings > Pages > Build and deployment > Source: "GitHub Actions".
+
+name: Publicar web
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "web/**"
+      - "samples/**"
+      - "src/**"
+      - "tools/**"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Solo lo que usa tools/construir_web.py: no hace falta PySide6.
+      - run: pip install numpy soundfile soxr pillow
+
+      # Convierte samples/ y crea instrumentos.json, el service worker y
+      # los iconos dentro de web/.
+      - run: python -m tools.construir_web
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
