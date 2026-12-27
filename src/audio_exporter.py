@@ -10,6 +10,7 @@ from src.audio_utils import (
     held_note_audio,
     normalize_peak
 )
+from src.feel import humanize, unit_time
 from src.instrument_banks import InstrumentBanks
 from src.sample_manager import convert_sample
 
@@ -112,19 +113,26 @@ def render_song(song, banks, volume=1.0, gate_by_duration=False):
             if voice is None:
                 continue
 
-            event_time = (
-                pattern_start
-                + event.start * song.step_duration / 2
+            # Una unidad de duración equivale a una semicorchea. El swing
+            # retrasa las impares; el final de la nota también cae en su
+            # sitio con swing, así que la duración sale de la resta.
+            unit = song.step_duration / 2
+
+            begin = unit_time(event.start, unit, song.swing)
+            end = unit_time(event.start + event.duration, unit, song.swing)
+
+            delay, softer = humanize(
+                pattern_name, arrangement_index, event, song.humanize
             )
 
-            # Una unidad de duración equivale a una semicorchea.
-            duration = event.duration * song.step_duration / 2
+            event_time = pattern_start + begin + delay
+            duration = end - begin
 
             if voice.mode == "percusivo" and not gate_by_duration:
                 duration = None
 
             timeline.append(
-                (event_time, voice, event.velocity, duration)
+                (event_time, voice, event.velocity * softer, duration)
             )
 
     if not timeline:

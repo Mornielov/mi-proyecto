@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.accompaniment import KEYS, STYLES
+from src.feel import SWING_MAX, SWING_MIN
 
 
 class BackingDialog(QDialog):
@@ -71,6 +72,23 @@ class BackingDialog(QDialog):
         )
         form.addRow("BPM", self.bpm_spin)
 
+        self.swing_spin = QSpinBox()
+        self.swing_spin.setRange(SWING_MIN, SWING_MAX)
+        self.swing_spin.setSuffix(" %")
+        self.swing_spin.setToolTip(
+            "50 % recto, 67 % tresillo. Afecta a toda la canción."
+        )
+        form.addRow("Swing", self.swing_spin)
+
+        self.humanize_spin = QSpinBox()
+        self.humanize_spin.setRange(0, 100)
+        self.humanize_spin.setSuffix(" %")
+        self.humanize_spin.setToolTip(
+            "Variación de momento y de fuerza de cada nota. Afecta a toda "
+            "la canción."
+        )
+        form.addRow("Humanizar", self.humanize_spin)
+
         seed_row = QHBoxLayout()
 
         self.seed_spin = QSpinBox()
@@ -100,15 +118,22 @@ class BackingDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
-        # Cada estilo propone su tempo habitual. Se conecta al final para
+        # Cada estilo propone su tempo, su swing y su humanización
+        # habituales. Se conecta al final para
         # que rellenar el desplegable no cambie el BPM que nos pasaron.
         self.style_box.currentIndexChanged.connect(self._propose_tempo)
+        self._propose_tempo()
+        self.bpm_spin.setValue(bpm)
 
     def _next_seed(self):
         self.seed_spin.setValue(self.seed_spin.value() % 999 + 1)
 
     def _propose_tempo(self):
-        self.bpm_spin.setValue(STYLES[self.style_box.currentData()].bpm)
+        style = STYLES[self.style_box.currentData()]
+
+        self.bpm_spin.setValue(style.bpm)
+        self.swing_spin.setValue(style.swing)
+        self.humanize_spin.setValue(round(style.humanize * 100))
 
     def values(self):
         return {
@@ -118,5 +143,7 @@ class BackingDialog(QDialog):
             "bars": self.bars_spin.value(),
             "repeats": self.repeats_spin.value(),
             "bpm": self.bpm_spin.value(),
+            "swing": self.swing_spin.value(),
+            "humanize": self.humanize_spin.value() / 100,
             "seed": self.seed_spin.value(),
         }

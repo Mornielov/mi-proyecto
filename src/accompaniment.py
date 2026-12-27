@@ -10,8 +10,9 @@ Trabaja en unidades del Piano Roll (una semicorchea): un compás de 4/4
 son 16 unidades. No usa Qt ni audio, así que se prueba sin ventanas.
 
 LÍMITES QUE CONVIENE SABER
-- La rejilla es recta (semicorcheas): no hay "swing". El lofi y el boom
-  bap suenan algo más rígidos que en un disco real.
+- El swing y la humanización no se escriben en las notas: los aplica el
+  reproductor (ver feel.py). El generador solo propone los valores del
+  estilo y añade semicorcheas fantasma, que son las que el swing retrasa.
 - Los acordes son siempre del mismo tipo por tonalidad (los acordes de
   séptima de la escala), sin préstamos ni cadencias raras.
 """
@@ -59,12 +60,14 @@ class Style:
     label: str
     bpm: int                  # tempo habitual (lo propone el diálogo)
     seventh_chords: bool
+    swing: int                # % MPC habitual (ver feel.py)
+    humanize: float           # 0-1 habitual
 
 
 STYLES = {
-    "lofi": Style("lofi", "Lofi", 78, True),
-    "boom bap": Style("boom bap", "Boom bap", 90, True),
-    "trap": Style("trap", "Trap", 140, False),
+    "lofi": Style("lofi", "Lofi", 78, True, 60, 0.5),
+    "boom bap": Style("boom bap", "Boom bap", 90, True, 58, 0.35),
+    "trap": Style("trap", "Trap", 140, False, 50, 0.15),
 }
 
 
@@ -152,6 +155,18 @@ def _event(note, start, duration, velocity, track):
 # BATERÍA
 # ---------------------------------------------------------------------------
 
+def _ghost_hats(hit, rng, probability, velocity):
+    """
+    Hi-hats suaves en las semicorcheas impares (1, 3, 5...), cada una con
+    esa probabilidad. La rejilla recta no las distingue de las pares, pero
+    con swing caen tarde y es lo que da el balanceo.
+    """
+
+    for start in range(1, 16, 2):
+        if rng.random() < probability:
+            hit(HAT, start, velocity)
+
+
 def _drums(style, bar, bars, rng):
     """La batería de un compás. El último compás del bucle lleva un redoble."""
 
@@ -175,6 +190,10 @@ def _drums(style, bar, bars, rng):
             # Hi-hat flojo, con el contratiempo un poco más fuerte.
             hit(HAT, start, 0.45 if start % 4 == 0 else 0.3)
 
+        # Semicorcheas fantasma, muy suaves: son las que el swing retrasa
+        # y las que dan la sensación de "arrastre" del lofi.
+        _ghost_hats(hit, rng, 0.35, 0.16)
+
         if rng.random() < 0.5:
             hit(OPEN_HAT, 14, 0.35, 2)
 
@@ -193,6 +212,8 @@ def _drums(style, bar, bars, rng):
 
         for start in range(0, 16, 2):
             hit(HAT, start, 0.6 if start % 4 == 0 else 0.4)
+
+        _ghost_hats(hit, rng, 0.5, 0.22)
 
         if last:
             hit(SNARE, 13, 0.6)

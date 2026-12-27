@@ -17,6 +17,7 @@ from src.pattern import (
 from src.instrument_banks import InstrumentBanks, note_to_midi
 from src.recorder import quantize, split_into_bars
 from src.accompaniment import STYLES, generate_backing
+from src.feel import SWING_MAX, SWING_MIN
 from src.backing_dialog import BackingDialog
 from src.pattern_player import PatternPlayer
 from src.app_info import APP_NAME
@@ -311,7 +312,8 @@ class PatternStudio(QWidget):
             QMessageBox.warning(self, "Generar base", message)
 
     def generate_backing(
-        self, style, key, mode, bars, repeats, bpm, seed
+        self, style, key, mode, bars, repeats, bpm, seed,
+        swing=None, humanize=None
     ):
         """
         Añade a la canción una base generada: tres pistas nuevas (batería,
@@ -383,13 +385,23 @@ class PatternStudio(QWidget):
 
         self.bpm_spin.setValue(bpm)
 
+        # El swing y la humanización son de toda la canción. Sin pedirlos,
+        # la base usa los que suelen llevar su estilo.
+        self.swing_spin.setValue(
+            STYLES[style].swing if swing is None else swing
+        )
+        self.humanize_spin.setValue(round(
+            (STYLES[style].humanize if humanize is None else humanize) * 100
+        ))
+
         self.active_track = first_track
         self.refresh_arrangement()
         self.refresh_tracks(rebuild_grid=False)
         self.select_pattern(created[0])
 
         message = (
-            f"Base {STYLES[style].label} en {key} {mode}, {bpm} BPM: "
+            f"Base {STYLES[style].label} en {key} {mode}, {bpm} BPM, "
+            f"swing {self.swing_spin.value()} %: "
             f"{bars} compases × {repeats} (patrones {', '.join(created)}), "
             f"pistas {first_track + 1}-{first_track + 3}."
         )
@@ -487,6 +499,29 @@ class PatternStudio(QWidget):
         self.bpm_spin.setRange(30, 300)
         self.bpm_spin.setValue(self.song.bpm)
         header.addWidget(self.bpm_spin)
+
+        header.addWidget(QLabel("SWING"))
+        self.swing_spin = QSpinBox()
+        self.swing_spin.setRange(SWING_MIN, SWING_MAX)
+        self.swing_spin.setSuffix(" %")
+        self.swing_spin.setValue(self.song.swing)
+        self.swing_spin.setToolTip(
+            "Retrasa las semicorcheas pares: 50 % recto, 67 % tresillo. "
+            "El lofi y el boom bap suelen estar entre 54 y 62 %."
+        )
+        header.addWidget(self.swing_spin)
+
+        header.addWidget(QLabel("HUMANIZAR"))
+        self.humanize_spin = QSpinBox()
+        self.humanize_spin.setRange(0, 100)
+        self.humanize_spin.setSuffix(" %")
+        self.humanize_spin.setValue(round(self.song.humanize * 100))
+        self.humanize_spin.setToolTip(
+            "Cada nota cae unos milisegundos tarde y suena un poco más "
+            "suave, de forma distinta en cada compás. Las notas guardadas "
+            "no cambian."
+        )
+        header.addWidget(self.humanize_spin)
         root.addLayout(header)
 
         controls = QHBoxLayout()
@@ -612,6 +647,8 @@ class PatternStudio(QWidget):
         self.remove_track_button.clicked.connect(self.remove_track)
         self.grid.cellClicked.connect(self.edit_step)
         self.bpm_spin.valueChanged.connect(self.change_bpm)
+        self.swing_spin.valueChanged.connect(self.change_swing)
+        self.humanize_spin.valueChanged.connect(self.change_humanize)
         self.new_pattern_button.clicked.connect(self.create_pattern)
         self.backing_button.clicked.connect(self.open_backing_dialog)
         self.play_button.clicked.connect(self.play_song)
@@ -927,6 +964,12 @@ class PatternStudio(QWidget):
     def change_bpm(self, value):
         self.song.bpm = value
 
+    def change_swing(self, value):
+        self.song.swing = value
+
+    def change_humanize(self, value):
+        self.song.humanize = value / 100
+
     # ---------------------------------------------------------
     # ARRANGEMENT
     # ---------------------------------------------------------
@@ -1049,6 +1092,8 @@ class PatternStudio(QWidget):
                 for track in self.song.tracks
             ],
             "bpm": self.song.bpm,
+            "swing": self.song.swing,
+            "humanize": self.song.humanize,
             "steps_per_beat": self.song.steps_per_beat,
             "arrangement": self.song.arrangement,
             "patterns": {
@@ -1117,6 +1162,8 @@ class PatternStudio(QWidget):
             del blocker
 
             self.bpm_spin.setValue(self.song.bpm)
+            self.swing_spin.setValue(self.song.swing)
+            self.humanize_spin.setValue(round(self.song.humanize * 100))
             self.refresh_tracks()
             self.refresh_arrangement()
             self.song_replaced.emit()
@@ -1352,13 +1399,34 @@ class PatternStudio(QWidget):
         if not isinstance(title, str) or not title.strip():
             title = "Proyecto sin título"
 
+        # Swing y humanización son opcionales: los proyectos anteriores a
+        # estas opciones se cargan rectos y sin humanizar, como sonaban.
+        swing = data.get("swing", 50)
+        humanize = data.get("humanize", 0.0)
+
+        if (
+            isinstance(swing, bool)
+            or not isinstance(swing, int)
+            or not SWING_MIN <= swing <= SWING_MAX
+        ):
+            raise ValueError("El swing del proyecto no es válido.")
+
+        if (
+            isinstance(humanize, bool)
+            or not isinstance(humanize, (int, float))
+            or not 0 <= humanize <= 1
+        ):
+            raise ValueError("La humanización del proyecto no es válida.")
+
         return Song(
             title=title,
             bpm=bpm,
             patterns=patterns,
             arrangement=arrangement,
             steps_per_beat=steps_per_beat,
-            tracks=tracks
+            tracks=tracks,
+            swing=swing,
+            humanize=float(humanize)
         )
 
     @staticmethod

@@ -1,6 +1,8 @@
 
 from dataclasses import dataclass, field
 
+from src.feel import SWING_MAX, SWING_MIN
+
 
 @dataclass
 class NoteEvent:
@@ -152,7 +154,20 @@ class Song:
         default_factory=lambda: [Track("Pista 1")]
     )
 
+    # El pulso de la canción (ver feel.py): swing en % MPC (50 = recto) y
+    # humanización de 0 a 1.
+    swing: int = 50
+    humanize: float = 0.0
+
     def __post_init__(self):
+        if not SWING_MIN <= self.swing <= SWING_MAX:
+            raise ValueError(
+                f"El swing debe estar entre {SWING_MIN} y {SWING_MAX}."
+            )
+
+        if not 0.0 <= self.humanize <= 1.0:
+            raise ValueError("La humanización debe estar entre 0 y 1.")
+
         if not self.tracks:
             raise ValueError("La canción necesita al menos una pista.")
 

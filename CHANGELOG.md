@@ -3,6 +3,16 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.14.0
+
+- Swing y humanización en PATTERN STUDIO (escala MPC: 50 % recto, 75 %
+  máximo; humanización de hasta 20 ms y menos fuerza). Se aplican al
+  reproducir y al exportar, se guardan en el proyecto y los proyectos
+  antiguos siguen sonando rectos.
+- Las bases generadas proponen swing y humanización según el estilo
+  (lofi, boom bap, trap) y el lofi y el boom bap llevan hi-hats fantasma.
+- `src/feel.py`: la cuenta del swing y la humanización, sin Qt.
+
 ## 0.13.0
 
 - Versión web del pad (`web/`): instrumentos, notas que aguantan,
