@@ -282,10 +282,10 @@ def banks():
 
 
 def test_the_voice_is_a_sustained_instrument_without_wav_files(banks):
-    assert "Voz" in banks.names()
-    assert banks.is_voice("Voz") and not banks.is_voice("Flauta")
+    assert "Nemu" in banks.names()
+    assert banks.is_voice("Nemu") and not banks.is_voice("Flauta")
 
-    folder = SAMPLES_DIR / "voz"
+    folder = SAMPLES_DIR / "nemu"
     config = json.loads((folder / "instrumento.json").read_text("utf-8"))
 
     assert not list(folder.glob("*.wav"))
@@ -304,9 +304,9 @@ def test_the_catalog_has_every_note_with_the_vowel_a():
 
 
 def test_a_note_with_lyric_gets_its_own_sample(banks):
-    plain = banks.voice("Voz", "C4")
-    ka = banks.voice("Voz", "C4", "か")
-    ka_again = banks.voice("Voz", "C4", "ka")
+    plain = banks.voice("Nemu", "C4")
+    ka = banks.voice("Nemu", "C4", "か")
+    ka_again = banks.voice("Nemu", "C4", "ka")
 
     assert plain.mode == ka.mode == "sostenido"
     assert ka.loop == plain.loop
@@ -328,7 +328,7 @@ def test_a_song_with_lyrics_renders_the_syllables(banks):
             events=[NoteEvent("C4", 0, 8, 1.0, 0, lyric)]
         )
         song = Song(
-            "t", 120, {"A": pattern}, ["A"], tracks=[Track("Voz", "Voz")]
+            "t", 120, {"A": pattern}, ["A"], tracks=[Track("Nemu", "Nemu")]
         )
 
         return render_song(song, banks)[0]
@@ -380,7 +380,7 @@ class FakeEngine:
 @pytest.fixture()
 def studio(app, banks):
     studio = PatternStudio(FakeEngine(), banks)
-    studio.change_track_instrument("Voz")
+    studio.change_track_instrument("Nemu")
 
     return studio
 
@@ -582,9 +582,9 @@ def test_each_syllable_knows_how_long_until_its_vowel():
 
 
 def test_only_the_voice_with_a_syllable_has_a_lead(banks):
-    assert banks.lead("Voz", "sa") == pytest.approx(0.12)
-    assert banks.lead("Voz", "a") == 0
-    assert banks.lead("Voz", "") == 0
+    assert banks.lead("Nemu", "sa") == pytest.approx(0.12)
+    assert banks.lead("Nemu", "a") == 0
+    assert banks.lead("Nemu", "") == 0
     assert banks.lead("Flauta", "sa") == 0
 
 
@@ -696,7 +696,7 @@ def test_the_export_also_moves_the_vowel_onto_the_beat(banks):
         pattern = Pattern("A", [[] for _ in range(8)], events=events)
         song = Song(
             "t", 120, {"A": pattern}, ["A"],
-            tracks=[Track("Voz", "Voz"), Track("Voz 2", "Voz")]
+            tracks=[Track("Nemu", "Nemu"), Track("Nemu 2", "Nemu")]
         )
 
         return render_song(song, banks)[0]
@@ -736,3 +736,23 @@ def test_m_and_n_are_clearly_different_before_the_vowel():
                 assert treble_over_hum(n, *window) > treble_over_hum(
                     m, *window
                 ) + margin, (vowel, midi, window)
+
+
+def test_projects_saved_with_the_old_name_load_with_the_new_one(
+    app, banks
+):
+    # La voz se llamó "Voz" hasta tener nombre propio. Si no se
+    # reconociera, esas pistas caerían al instrumento predeterminado y
+    # la canción sonaría con otro timbre sin avisar.
+    assert banks.canonical("Voz") == "Nemu"
+    assert banks.is_voice("Voz")
+
+    studio = PatternStudio(FakeEngine(), banks)
+    song = studio.build_song_from_data({
+        "version": 3, "title": "viejo", "bpm": 100,
+        "tracks": [{"name": "Voz", "instrument": "Voz"}],
+        "arrangement": ["A"],
+        "patterns": {"A": {"steps": [[], []], "events": []}},
+    })
+
+    assert song.tracks[0].instrument == "Nemu"

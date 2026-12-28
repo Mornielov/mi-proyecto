@@ -68,7 +68,7 @@ def test_the_project_matches_its_generator(tmp_path, monkeypatch):
 
 def test_the_song_loads_with_its_five_tracks_and_21_bars(song):
     assert [t.instrument for t in song.tracks] == [
-        "Batería", "Bajo", "Piano eléctrico", "Voz", "Voz"
+        "Batería", "Bajo", "Piano eléctrico", "Nemu", "Nemu"
     ]
     assert len(song.arrangement) == 21
     assert song.swing > 50 and song.humanize > 0

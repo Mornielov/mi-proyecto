@@ -15,6 +15,7 @@ from src.pattern import (
     MAX_TRACKS, Pattern, Song, NoteEvent, Track, create_small_orbits_song
 )
 from src.instrument_banks import InstrumentBanks, note_to_midi
+from src.instrument_library import RENAMED_INSTRUMENTS
 from src.recorder import quantize, split_into_bars
 from src.accompaniment import STYLES, generate_backing
 from src.feel import SWING_MAX, SWING_MIN
@@ -1483,6 +1484,7 @@ class PatternStudio(QWidget):
                 name = f"Pista {number}"
 
             instrument = raw.get("instrument")
+            instrument = RENAMED_INSTRUMENTS.get(instrument, instrument)
 
             if instrument is not None and (
                 not isinstance(instrument, str)

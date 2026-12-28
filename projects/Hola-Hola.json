@@ -15,12 +15,12 @@
       "instrument": "Piano eléctrico"
     },
     {
-      "name": "Voz",
-      "instrument": "Voz"
+      "name": "Nemu",
+      "instrument": "Nemu"
     },
     {
       "name": "Armonía",
-      "instrument": "Voz"
+      "instrument": "Nemu"
     }
   ],
   "bpm": 78,

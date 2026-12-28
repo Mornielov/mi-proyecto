@@ -62,10 +62,12 @@ tildes o espacios), crea en esa carpeta un `nombre.txt` con el nombre en
 la primera línea. La nota de cada WAV se detecta analizando el audio.
 Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 
-## Voz
+## Voz: Nemu
 
-`Voz` es una voz cantada sintética que canta sílabas japonesas, de C3 a
-C6 y con las notas que se mantienen mientras las tengas pulsadas. No
+**Nemu** (眠, «dormir») es la voz cantada sintética del proyecto. Canta
+sílabas japonesas, de C3 a C6, y mantiene las notas mientras las tengas
+pulsadas. (Se llamó «Voz» hasta que se le puso nombre; los proyectos
+guardados con ese nombre siguen cargando.) No
 usa grabaciones ni WAV: cada sílaba se sintetiza (vocal con sus
 formantes, consonante con ruido y transiciones, vibrato, soplo) la
 primera vez que suena y se guarda en memoria (`src/voice_synth.py`).

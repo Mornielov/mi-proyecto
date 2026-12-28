@@ -3,6 +3,12 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.17.2
+
+- La voz tiene nombre: **Nemu** (眠, «dormir»). El instrumento «Voz» pasa
+  a llamarse Nemu (carpeta `samples/nemu`); los proyectos guardados con
+  el nombre viejo cargan con el nuevo. La canción de ejemplo usa Nemu.
+
 ## 0.17.1
 
 - Corregido: la "m" y la "n" sonaban casi igual. Ahora la "n" (lengua)
