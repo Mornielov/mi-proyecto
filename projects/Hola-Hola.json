@@ -1,0 +1,5192 @@
+{
+  "version": 3,
+  "title": "ハロー (canción original)",
+  "tracks": [
+    {
+      "name": "Batería",
+      "instrument": "Batería"
+    },
+    {
+      "name": "Bajo",
+      "instrument": "Bajo"
+    },
+    {
+      "name": "Acordes",
+      "instrument": "Piano eléctrico"
+    },
+    {
+      "name": "Voz",
+      "instrument": "Voz"
+    },
+    {
+      "name": "Armonía",
+      "instrument": "Voz"
+    }
+  ],
+  "bpm": 78,
+  "swing": 60,
+  "humanize": 0.5,
+  "steps_per_beat": 2,
+  "arrangement": [
+    "INT1",
+    "INT2",
+    "INT3",
+    "INT4",
+    "VER1",
+    "VER2",
+    "VER3",
+    "VER4",
+    "VER5",
+    "VER6",
+    "VER7",
+    "VER8",
+    "EST1",
+    "EST2",
+    "EST3",
+    "EST4",
+    "EST5",
+    "EST6",
+    "EST7",
+    "EST8",
+    "FIN1"
+  ],
+  "patterns": {
+    "INT1": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "A1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "A1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        }
+      ]
+    },
+    "INT2": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "G1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "G1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "G2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        }
+      ]
+    },
+    "INT3": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "F1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "F1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "F3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        }
+      ]
+    },
+    "INT4": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "E1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "E3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        }
+      ]
+    },
+    "VER1": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "A1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "A1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "yo"
+        },
+        {
+          "note": "E4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ru"
+        },
+        {
+          "note": "D4",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "no"
+        },
+        {
+          "note": "C4",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ma"
+        }
+      ]
+    },
+    "VER2": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "G1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "G1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "D2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "chi"
+        },
+        {
+          "note": "G4",
+          "start": 4,
+          "duration": 12,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ni"
+        }
+      ]
+    },
+    "VER3": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "F1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "F1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "F2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "F3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "hi"
+        },
+        {
+          "note": "A4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ka"
+        },
+        {
+          "note": "C5",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ri"
+        },
+        {
+          "note": "A4",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ga"
+        }
+      ]
+    },
+    "VER4": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.5,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "E1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "B1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "E3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "to"
+        },
+        {
+          "note": "G4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "mo"
+        },
+        {
+          "note": "E4",
+          "start": 8,
+          "duration": 8,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ru"
+        }
+      ]
+    },
+    "VER5": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "A1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "A1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "chi"
+        },
+        {
+          "note": "G4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "i"
+        },
+        {
+          "note": "A4",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "sa"
+        },
+        {
+          "note": "C5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "na"
+        }
+      ]
+    },
+    "VER6": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "G1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "G1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "G2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ko"
+        },
+        {
+          "note": "A4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "e"
+        },
+        {
+          "note": "G4",
+          "start": 8,
+          "duration": 8,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ga"
+        }
+      ]
+    },
+    "VER7": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "F1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "F1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "F3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "u"
+        },
+        {
+          "note": "C5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ma"
+        },
+        {
+          "note": "A4",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "re"
+        },
+        {
+          "note": "G4",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ta"
+        }
+      ]
+    },
+    "VER8": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "E1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "E3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B4",
+          "start": 0,
+          "duration": 6,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "yo"
+        },
+        {
+          "note": "G4",
+          "start": 6,
+          "duration": 10,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ru"
+        }
+      ]
+    },
+    "EST1": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "A1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "A1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ha"
+        },
+        {
+          "note": "C5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ha"
+        },
+        {
+          "note": "C5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ro"
+        },
+        {
+          "note": "E5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ro"
+        },
+        {
+          "note": "C5",
+          "start": 8,
+          "duration": 8,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "o"
+        },
+        {
+          "note": "E5",
+          "start": 8,
+          "duration": 8,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "o"
+        }
+      ]
+    },
+    "EST2": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "G1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "G1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "D2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ha"
+        },
+        {
+          "note": "D5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ha"
+        },
+        {
+          "note": "D5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ro"
+        },
+        {
+          "note": "F5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ro"
+        },
+        {
+          "note": "D5",
+          "start": 8,
+          "duration": 8,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "o"
+        },
+        {
+          "note": "F5",
+          "start": 8,
+          "duration": 8,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "o"
+        }
+      ]
+    },
+    "EST3": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "F1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "F1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "F2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "F3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ki"
+        },
+        {
+          "note": "G5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ki"
+        },
+        {
+          "note": "C5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ko"
+        },
+        {
+          "note": "E5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ko"
+        },
+        {
+          "note": "A4",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "e"
+        },
+        {
+          "note": "C5",
+          "start": 8,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "e"
+        },
+        {
+          "note": "C5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "te"
+        },
+        {
+          "note": "E5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "te"
+        }
+      ]
+    },
+    "EST4": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.5,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "E1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "B1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "E3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B4",
+          "start": 0,
+          "duration": 16,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ru"
+        },
+        {
+          "note": "D5",
+          "start": 0,
+          "duration": 16,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ru"
+        }
+      ]
+    },
+    "EST5": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "A1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "A1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "bo"
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "bo"
+        },
+        {
+          "note": "A4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ku"
+        },
+        {
+          "note": "C5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ku"
+        },
+        {
+          "note": "C5",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "wa"
+        },
+        {
+          "note": "E5",
+          "start": 8,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "wa"
+        },
+        {
+          "note": "E5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "u"
+        },
+        {
+          "note": "G5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "u"
+        }
+      ]
+    },
+    "EST6": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "G1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "G1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "G2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ta"
+        },
+        {
+          "note": "F5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ta"
+        },
+        {
+          "note": "B4",
+          "start": 4,
+          "duration": 12,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "u"
+        },
+        {
+          "note": "D5",
+          "start": 4,
+          "duration": 12,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "u"
+        }
+      ]
+    },
+    "EST7": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 9,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "F1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "F1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "F3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "F3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "a"
+        },
+        {
+          "note": "C5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "a"
+        },
+        {
+          "note": "C5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "sa"
+        },
+        {
+          "note": "E5",
+          "start": 4,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "sa"
+        },
+        {
+          "note": "E5",
+          "start": 8,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ga"
+        },
+        {
+          "note": "G5",
+          "start": 8,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ga"
+        },
+        {
+          "note": "C5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ku"
+        },
+        {
+          "note": "E5",
+          "start": 12,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ku"
+        }
+      ]
+    },
+    "EST8": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 3,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 11,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Bb2",
+          "start": 14,
+          "duration": 2,
+          "velocity": 0.35,
+          "track": 0
+        },
+        {
+          "note": "E1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E2",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "E3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "B3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "D4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "B4",
+          "start": 0,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ru"
+        },
+        {
+          "note": "D5",
+          "start": 0,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ru"
+        },
+        {
+          "note": "G4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ma"
+        },
+        {
+          "note": "B4",
+          "start": 4,
+          "duration": 4,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ma"
+        },
+        {
+          "note": "E4",
+          "start": 8,
+          "duration": 8,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "de"
+        },
+        {
+          "note": "G4",
+          "start": 8,
+          "duration": 8,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "de"
+        }
+      ]
+    },
+    "FIN1": {
+      "steps": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "events": [
+        {
+          "note": "C2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "C2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.9,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "D2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.7,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 0,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 2,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 4,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 6,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 8,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 10,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 12,
+          "duration": 1,
+          "velocity": 0.45,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 14,
+          "duration": 1,
+          "velocity": 0.3,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 1,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 5,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 7,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 13,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "Gb2",
+          "start": 15,
+          "duration": 1,
+          "velocity": 0.16,
+          "track": 0
+        },
+        {
+          "note": "A1",
+          "start": 0,
+          "duration": 6,
+          "velocity": 0.9,
+          "track": 1
+        },
+        {
+          "note": "A1",
+          "start": 7,
+          "duration": 2,
+          "velocity": 0.7,
+          "track": 1
+        },
+        {
+          "note": "E1",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.75,
+          "track": 1
+        },
+        {
+          "note": "A3",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "A3",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "C4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "E4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 0,
+          "duration": 7,
+          "velocity": 0.65,
+          "track": 2
+        },
+        {
+          "note": "G4",
+          "start": 10,
+          "duration": 4,
+          "velocity": 0.5,
+          "track": 2
+        },
+        {
+          "note": "A4",
+          "start": 0,
+          "duration": 16,
+          "velocity": 1.0,
+          "track": 3,
+          "lyric": "ra"
+        },
+        {
+          "note": "C5",
+          "start": 0,
+          "duration": 16,
+          "velocity": 0.55,
+          "track": 4,
+          "lyric": "ra"
+        }
+      ]
+    }
+  }
+}
