@@ -83,6 +83,10 @@ primera vez que suena y se guarda en memoria (`src/voice_synth.py`).
   de empezar a reproducir, la app prepara las sílabas que van a sonar
   (puede tardar unos segundos la primera vez).
 
+Hay una canción de ejemplo original para probarla: abre
+`projects/Hola-Hola.json` desde PATTERN STUDIO (la letra y la melodía son
+de este proyecto, no de ninguna canción existente).
+
 Límites: suena a voz sintética limpia, no a una persona real. La
 consonante cae justo donde empieza la nota, así que la vocal llega unas
 centésimas después del tiempo. Las letras no cambian la duración de la

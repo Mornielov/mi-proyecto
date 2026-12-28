@@ -3,6 +3,13 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.16.1
+
+- Canción de ejemplo original, «ハロー» (`projects/Hola-Hola.json`), con
+  letra en japonés, base lofi y una segunda voz en el estribillo. Se
+  abre desde PATTERN STUDIO; el script que la escribe es
+  `python -m tools.cancion_ejemplo`.
+
 ## 0.16.0
 
 - La voz canta sílabas: vocales, consonantes (silabario japonés completo,
