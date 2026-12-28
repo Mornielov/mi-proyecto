@@ -87,10 +87,16 @@ Hay una canción de ejemplo original para probarla: abre
 `projects/Hola-Hola.json` desde PATTERN STUDIO (la letra y la melodía son
 de este proyecto, no de ninguna canción existente).
 
-Límites: suena a voz sintética limpia, no a una persona real. La
-consonante cae justo donde empieza la nota, así que la vocal llega unas
-centésimas después del tiempo. Las letras no cambian la duración de la
-sílaba: una nota más larga solo mantiene la vocal.
+Cada sílaba empieza un poco **antes** del tiempo (lo que dura su
+consonante: unos 0,08 s una "k", 0,12 s una "s") para que la vocal, que es
+lo que se oye como "el ritmo", caiga justo en él. Si la canción tiene
+voz, todo suena con ese retraso de menos de 0,2 s: es el precio de poder
+adelantar la consonante sin salirse del segundo 0. La cabeza de
+reproducción va ese poco por delante del sonido.
+
+Límites: suena a voz sintética limpia, no a una persona real. Las
+letras no cambian la duración de la sílaba: una nota más larga solo
+mantiene la vocal.
 
 ## Instrumentos sintéticos
 

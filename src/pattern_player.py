@@ -4,7 +4,6 @@ import time
 from PySide6.QtCore import QObject, QTimer, Qt, Signal
 from PySide6.QtWidgets import QApplication
 
-from functools import partial
 
 from src.feel import humanize, swing_delay
 from src.instrument_banks import InstrumentBanks
@@ -72,7 +71,8 @@ class PatternPlayer(QObject):
         # Cambia al empezar y al parar: las notas con retraso que aún no
         # han sonado comprueban que siguen siendo de esta reproducción.
         self._generation = 0
-        self._delayed_timers = []
+        self._later = {}
+        self._shift = 0.0
 
         self.song = None
         self.arrangement_index = 0
@@ -113,14 +113,19 @@ class PatternPlayer(QObject):
         """
 
         needed = set()
+        self._shift = 0.0
 
         for name in set(song.arrangement):
             for event in song.patterns[name].events:
                 if event.lyric and event.track < len(song.tracks):
-                    needed.add((
-                        song.tracks[event.track].instrument,
-                        event.note, event.lyric
-                    ))
+                    instrument = song.tracks[event.track].instrument
+
+                    needed.add((instrument, event.note, event.lyric))
+
+                    # El retraso general: ver _play_event.
+                    self._shift = max(
+                        self._shift, self.banks.lead(instrument, event.lyric)
+                    )
 
         if not needed:
             return
@@ -203,7 +208,14 @@ class PatternPlayer(QObject):
 
         for due_tick, voice_id in self._pending_releases:
             if due_tick <= self._absolute_tick:
-                self.audio_engine.release(voice_id)
+                # Si todo suena con retraso (ver _play_event), la
+                # suelta también.
+                if self._shift >= 0.002:
+                    self._call_later(
+                        self._shift, self.audio_engine.release, voice_id
+                    )
+                else:
+                    self.audio_engine.release(voice_id)
             else:
                 still_held.append((due_tick, voice_id))
 
@@ -215,6 +227,45 @@ class PatternPlayer(QObject):
 
         self._pending_releases = []
 
+    def _call_later(self, seconds, callback, *args):
+        """
+        Llama a `callback(*args)` dentro de `seconds` segundos.
+
+        PySide no permite elegir el tipo de temporizador junto con una
+        función, así que se crea el QTimer a mano: con el tipo "preciso"
+        el retraso no se redondea a 5 ms como en el temporizador grueso.
+        Se guarda en una lista para que no lo recoja el recolector antes
+        de dispararse, y se cancela al parar (ver stop).
+        """
+
+        timer = QTimer(self)
+        timer.setTimerType(Qt.TimerType.PreciseTimer)
+        timer.setSingleShot(True)
+
+        # Se conecta un método (no una función que lleve el temporizador
+        # dentro): así no hay ciclo de referencias temporizador -> función
+        # -> temporizador, que Python liberaría en cualquier momento,
+        # incluso con Qt ocupado en otra cosa, y acabaría en un cierre
+        # brusco. Lo que hay que hacer se guarda en un diccionario.
+        self._later[timer] = (self._generation, callback, args)
+        timer.timeout.connect(self._on_later_timeout)
+        timer.start(round(seconds * 1000))
+
+    def _on_later_timeout(self):
+        timer = self.sender()
+        entry = self._later.pop(timer, None)
+
+        timer.deleteLater()
+
+        if entry is None:
+            return
+
+        generation, callback, args = entry
+
+        # La reproducción pudo pararse (o reiniciarse) mientras esperaba.
+        if generation == self._generation and self._running:
+            callback(*args)
+
     def _play_event(self, event, pattern_name=None):
         delay, softer = humanize(
             pattern_name, self.arrangement_index, event, self.song.humanize
@@ -222,34 +273,31 @@ class PatternPlayer(QObject):
 
         due = self._absolute_tick + event.duration
 
-        # Con humanización la nota se retrasa unos milisegundos. Un
-        # temporizador de Qt no es tan preciso, así que los retrasos
+        # La voz empieza la sílaba antes del tiempo para que la vocal
+        # caiga en él (la consonante va delante). No se puede tocar antes
+        # de que llegue el tick, así que si hay voz en la canción TODO se
+        # retrasa lo que dura la consonante más larga (self._shift), y
+        # cada sílaba se adelanta lo suyo sobre ese retraso general.
+        track = (
+            self.song.tracks[event.track]
+            if event.track < len(self.song.tracks) else None
+        )
+        lead = self.banks.lead(
+            track.instrument if track is not None else None, event.lyric
+        )
+
+        delay += self._shift - lead
+
+        # Un temporizador de Qt no es tan preciso, así que los retrasos
         # imperceptibles (menos de 2 ms) se tocan en el momento.
         if delay >= 0.002:
-            # PySide no permite elegir el tipo de temporizador junto con
-            # una función, así que se crea el QTimer a mano: con el tipo
-            # "preciso" el retraso no se redondea a 5 ms como en el
-            # temporizador grueso. Se guarda en una lista para que no lo
-            # recoja el recolector antes de dispararse.
-            timer = QTimer(self)
-            timer.setTimerType(Qt.TimerType.PreciseTimer)
-            timer.setSingleShot(True)
-            timer.timeout.connect(
-                partial(self._fire_delayed, timer, event, softer, due,
-                        self._generation)
+            self._call_later(
+                delay, self._play_event_now, event, softer, due,
+                self._generation
             )
-            self._delayed_timers.append(timer)
-            timer.start(round(delay * 1000))
             return
 
         self._play_event_now(event, softer, due, self._generation)
-
-    def _fire_delayed(self, timer, event, softer, due_tick, generation):
-        if timer in self._delayed_timers:
-            self._delayed_timers.remove(timer)
-
-        timer.deleteLater()
-        self._play_event_now(event, softer, due_tick, generation)
 
     def _play_event_now(self, event, softer, due_tick, generation):
         # La reproducción pudo pararse (o reiniciarse) mientras esperaba.
@@ -416,11 +464,11 @@ class PatternPlayer(QObject):
 
         # Las notas retrasadas que aún no sonaron se cancelan con la
         # parada; el contador de generación es la red de seguridad.
-        for delayed in self._delayed_timers:
+        for delayed in self._later:
             delayed.stop()
             delayed.deleteLater()
 
-        self._delayed_timers = []
+        self._later = {}
 
         self._running = False
         self._remaining_s = None

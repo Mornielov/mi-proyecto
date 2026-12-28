@@ -132,14 +132,37 @@ def render_song(song, banks, volume=1.0, gate_by_duration=False):
             if voice.mode == "percusivo" and not gate_by_duration:
                 duration = None
 
+            # La sílaba cantada empieza antes del tiempo para que su
+            # vocal caiga en él; se aparta lo que dura (ver más abajo).
+            lead = banks.lead(
+                track.instrument if track is not None else None,
+                event.lyric
+            )
+
             timeline.append(
-                (event_time, voice, event.velocity * softer, duration)
+                (event_time, voice, event.velocity * softer, duration, lead)
             )
 
     if not timeline:
         raise ValueError(
             "No hay samples válidos para exportar."
         )
+
+    # Nada puede sonar antes del segundo 0, así que, si hay voz, todo se
+    # retrasa lo que dura la consonante más larga y cada sílaba se
+    # adelanta lo suyo sobre ese retraso (igual que el reproductor). La
+    # nota mantiene su final: dura lo que la sílaba se adelantó de más.
+    shift = max(item[4] for item in timeline)
+
+    timeline = [
+        (
+            time + shift - lead,
+            voice,
+            velocity,
+            None if duration is None else duration + lead
+        )
+        for time, voice, velocity, duration, lead in timeline
+    ]
 
     timeline.sort(key=lambda item: item[0])
 

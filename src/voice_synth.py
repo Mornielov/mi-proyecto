@@ -115,28 +115,37 @@ PALATAL_SECONDS = 0.05
 #           (grave, agudo) en Hz o "vowel" para filtrar con la vocal; el
 #           nivel es relativo al volumen de la vocal.
 #   dip:    solo la "r": cuánto cae la voz en medio (un golpe de lengua).
+#   murmur: frecuencia (Hz) por encima de la cual se apaga la voz mientras
+#           dura la consonante: boca cerrada, solo se oye el zumbido
+#           grave que se escapa por la garganta o la nariz.
+#   zero:   solo las nasales: frecuencia del "antiformante", el hueco que
+#           deja el aire al repartirse entre la boca cerrada y la nariz.
+#
+# La banda de ruido "f2" sigue a la vocal siguiente: la ráfaga de una
+# "k" suena en el segundo formante de la vocal (más aguda antes de "i"
+# que antes de "o"), lo que el oído usa para reconocerla.
 CONSONANTS = {
     "k": dict(on=0.085, voice=0.0, locus=(300, 1900, 2700), noise=(
-        (0.030, 0.045, (1500, 4500), 0.8),
+        (0.030, 0.045, "f2", 0.8),
         (0.045, 0.085, "vowel", 0.35),
     )),
-    "g": dict(on=0.060, voice=0.25, locus=(300, 1900, 2700), noise=(
-        (0.020, 0.032, (1500, 4500), 0.35),
-    )),
+    "g": dict(on=0.060, voice=0.35, locus=(300, 1900, 2700), noise=(
+        (0.020, 0.032, "f2", 0.35),
+    ), murmur=700),
     "t": dict(on=0.080, voice=0.0, locus=(300, 1700, 2600), noise=(
         (0.030, 0.042, (3500, 8000), 0.7),
         (0.042, 0.080, "vowel", 0.30),
     )),
-    "d": dict(on=0.060, voice=0.25, locus=(300, 1700, 2600), noise=(
+    "d": dict(on=0.060, voice=0.35, locus=(300, 1700, 2600), noise=(
         (0.020, 0.030, (3500, 8000), 0.3),
-    )),
+    ), murmur=700),
     "p": dict(on=0.080, voice=0.0, locus=(300, 900, 2200), noise=(
         (0.030, 0.040, (300, 2500), 0.5),
         (0.040, 0.080, "vowel", 0.30),
     )),
-    "b": dict(on=0.060, voice=0.25, locus=(300, 900, 2200), noise=(
+    "b": dict(on=0.060, voice=0.35, locus=(300, 900, 2200), noise=(
         (0.020, 0.030, (300, 2500), 0.25),
-    )),
+    ), murmur=700),
     "s": dict(on=0.120, voice=0.0, locus=(300, 1700, 2600), noise=(
         (0.000, 0.120, (4500, 9500), 0.55),
     )),
@@ -161,8 +170,10 @@ CONSONANTS = {
     "f": dict(on=0.090, voice=0.0, locus=(300, 900, 2200), noise=(
         (0.000, 0.090, (1000, 7000), 0.30),
     )),
-    "n": dict(on=0.070, voice=0.55, locus=(250, 1500, 2500), noise=()),
-    "m": dict(on=0.070, voice=0.55, locus=(250, 1000, 2200), noise=()),
+    "n": dict(on=0.075, voice=0.85, locus=(250, 1500, 2500), noise=(),
+              murmur=1000, zero=1800),
+    "m": dict(on=0.075, voice=0.85, locus=(250, 1000, 2200), noise=(),
+              murmur=900, zero=1100),
     "r": dict(on=0.050, voice=0.80, locus=(400, 1450, 1900), noise=(),
               dip=0.7),
     "y": dict(on=0.060, voice=0.90, locus=(300, 2300, 3000), noise=()),
@@ -206,6 +217,48 @@ def _singer_formant(freq):
     """Refuerzo ancho alrededor de 2,9 kHz (ver el docstring)."""
 
     return 1 + 1.6 / (1 + ((freq - 2900) / 400) ** 2)
+
+
+def _closed_mouth(freq, weight, murmur, zero):
+    """
+    Cómo suena una voz con la boca cerrada (m, n, g, d, b).
+
+    Solo pasa un zumbido grave (`murmur`: por encima de esa frecuencia
+    se apaga) y, en las nasales, hay un hueco (`zero`) donde el aire que
+    sale por la nariz anula al que saldría por la boca. `weight` va de 1
+    (boca cerrada) a 0 (abierta: no cambia nada).
+    """
+
+    gain = np.ones_like(freq)
+
+    if murmur:
+        gain = gain / (1 + weight * (freq / murmur) ** 2)
+
+    if zero:
+        gain = gain * (1 - 0.8 * weight / (1 + ((freq - zero) / 350) ** 2))
+
+    return gain
+
+
+def lead_seconds(consonant, vowel, palatal=False):
+    """
+    Segundos que la sílaba tarda en llegar a la vocal.
+
+    La vocal es lo que se oye "en el tiempo" de la nota, así que quien
+    reproduce debe empezar la sílaba esos segundos antes. Sin consonante
+    (o en la "n" suelta, que ya es la propia nota) es 0.
+    """
+
+    if consonant in _PALATAL_BASE:
+        consonant = _PALATAL_BASE[consonant]
+        palatal = True
+
+    recipe = CONSONANTS.get(consonant)
+
+    if recipe is None or vowel is None:
+        return 0.0
+
+    return recipe["on"] + (PALATAL_SECONDS if palatal else 0.0)
 
 
 def _smooth_noise(rng, count, wander_hz, control_rate):
@@ -378,6 +431,15 @@ def make_syllable_note(
 
     envelope = attack * tail
 
+    # Cuánto manda la boca cerrada en cada instante: 1 durante la
+    # consonante y 0 cuando la vocal ya está abierta.
+    consonant_weight = None
+
+    if recipe and (recipe.get("murmur") or recipe.get("zero")):
+        consonant_weight = 1 - _smoothstep(
+            (control_t - (onset - 0.015)) / GLIDE_SECONDS
+        )
+
     # --- Suma de armónicos --------------------------------------------
 
     voiced = np.zeros(n)
@@ -390,6 +452,12 @@ def make_syllable_note(
         gain = 1 / (1 + freq / 700)
         gain = gain * _resonance(freq, centers, BANDWIDTHS)
         gain = gain * _singer_formant(freq)
+
+        if consonant_weight is not None:
+            gain = gain * _closed_mouth(
+                freq, consonant_weight, recipe.get("murmur", 0),
+                recipe.get("zero", 0)
+            )
 
         # Corte suave de los últimos armónicos para no dejar un escalón.
         gain = gain * np.clip((MAX_PARTIAL_HZ - freq) / 2000, 0, 1)
@@ -421,6 +489,9 @@ def make_syllable_note(
 
     if recipe:
         for start, end, shape, level in recipe["noise"]:
+            if shape == "f2":
+                shape = (0.8 * base[1], 1.6 * base[1])
+
             segment = _band_noise(rng, n, shape, base)
 
             # Entrada y salida suaves del tramo (hasta 6 ms).

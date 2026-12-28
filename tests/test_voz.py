@@ -31,6 +31,7 @@ from src.paths import SAMPLES_DIR
 from src.pattern import NoteEvent, Pattern, Song, Track
 from src.voice_bank import _synthesize, default_catalog, syllable_sample
 from src.voice_synth import (
+    lead_seconds,
     CONSONANTS,
     LOOP_END,
     LOOP_START,
@@ -510,9 +511,205 @@ def test_the_player_prepares_the_syllables_before_starting(app, studio):
     # La segunda sílaba ya estaba sintetizada antes del primer tick: no
     # hay que esperar a media canción, que retrasaría las notas.
     assert _synthesize.cache_info().currsize == 2
-    assert any("ta" in name for name in engine.triggered)
 
     QTest.qWait(400)
     player.stop()
 
+    assert any("ta" in name for name in engine.triggered)
     assert any("ko" in name for name in engine.triggered)
+
+
+# --- Consonantes: timbre y adelanto -----------------------------------------
+
+def centroid(audio, start, end):
+    seg = audio[int(start * SAMPLE_RATE):int(end * SAMPLE_RATE)]
+    power = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+    freqs = np.fft.rfftfreq(len(seg), 1 / SAMPLE_RATE)
+
+    return float((freqs * power).sum() / power.sum())
+
+
+def test_the_burst_of_a_k_follows_the_next_vowel():
+    # Antes de "i" la ráfaga es más aguda que antes de "o": es la pista
+    # con la que se distingue "ki" de "ko" aunque se oiga solo la ráfaga.
+    ki = make_syllable_note(57, "k", "i")
+    ko = make_syllable_note(57, "k", "o")
+
+    assert centroid(ki, 0.030, 0.045) > centroid(ko, 0.030, 0.045) + 500
+
+
+def test_nasals_and_voiced_stops_are_a_closed_mouth_hum():
+    a = make_vowel_note(57, "a")
+
+    for consonant in ("m", "n", "b", "d", "g"):
+        syllable = make_syllable_note(57, consonant, "a")
+
+        # Mientras la boca está cerrada casi no hay agudos: casi todo es
+        # zumbido grave. Con la vocal abierta, no.
+        closed = band_db(syllable, 100, 800, 0.003, 0.018) - band_db(
+            syllable, 2500, 6000, 0.003, 0.018
+        )
+        open_mouth = band_db(a, 100, 800, 0.2, 0.215) - band_db(
+            a, 2500, 6000, 0.2, 0.215
+        )
+
+        assert closed > open_mouth + 12, consonant
+
+
+def test_the_nasal_has_a_gap_where_the_air_goes_through_the_nose():
+    m = make_syllable_note(48, "m", "a")        # grave: hay armónicos
+    n = make_syllable_note(48, "n", None)
+
+    # La "m" tiene su hueco cerca de 1,1 kHz: ahí hay menos energía que
+    # en los 400 Hz de debajo y que en los 800 Hz de encima de su
+    # primer resonador... se compara con la misma banda de una "a".
+    a = make_vowel_note(48, "a")
+
+    assert band_db(m, 900, 1300, 0.01, 0.06) - band_db(
+        m, 150, 450, 0.01, 0.06
+    ) < band_db(a, 900, 1300, 0.2, 0.25) - band_db(
+        a, 150, 450, 0.2, 0.25
+    ) - 10
+    assert n.shape == make_vowel_note(48, "a").shape
+
+
+def test_each_syllable_knows_how_long_until_its_vowel():
+    assert lead_seconds("", "a") == 0
+    assert lead_seconds("n", None) == 0                # la ん suelta
+    assert lead_seconds("k", "a") == pytest.approx(0.085)
+    assert lead_seconds("s", "a") > lead_seconds("k", "a")
+    assert lead_seconds("ky", "a") == pytest.approx(0.085 + 0.05)
+
+
+def test_only_the_voice_with_a_syllable_has_a_lead(banks):
+    assert banks.lead("Voz", "sa") == pytest.approx(0.12)
+    assert banks.lead("Voz", "a") == 0
+    assert banks.lead("Voz", "") == 0
+    assert banks.lead("Flauta", "sa") == 0
+
+
+class TimedEngine(FakeEngine):
+    """Anota cuándo suena y se suelta cada cosa."""
+
+    def __init__(self):
+        super().__init__()
+        self.t0 = None
+        self.times = {}
+        self.releases = []
+
+    def trigger(self, sample, velocity=1.0, duration=None, **options):
+        import time
+
+        self.times.setdefault(sample.name, time.perf_counter())
+
+        return super().trigger(sample, velocity, duration, **options)
+
+    def release(self, voice_id):
+        import time
+
+        self.releases.append((voice_id, time.perf_counter()))
+
+        return True
+
+
+def test_the_vowel_lands_on_the_beat_whatever_the_consonant(app, studio):
+    # "sa" (consonante larga) y "a" (sin consonante) en el mismo tiempo:
+    # la "s" empieza antes y las dos vocales llegan a la vez.
+    studio.song.bpm = 120
+    pattern = add_notes(studio, [(0, "C4"), (0, "E4")])
+    pattern.events[-2].lyric = "sa"
+    pattern.events[-1].lyric = "a"
+
+    engine = TimedEngine()
+    player = PatternPlayer(engine, studio.banks)
+    player.start(studio.song)
+
+    QTest.qWait(300)
+    player.stop()
+
+    sa = engine.times["voz_sa_C4"]
+    a = engine.times["voz_a_E4"]
+
+    assert a - sa == pytest.approx(0.12, abs=0.03)
+
+
+def test_a_song_without_voice_is_not_delayed(app, banks):
+    song = make_voice_free_song()
+    engine = TimedEngine()
+    player = PatternPlayer(engine, banks)
+
+    import time
+
+    banks.voice("Flauta", "C4")                  # carga lazy: fuera del reloj
+
+    t0 = time.perf_counter()
+    player.start(song)
+    player.stop()
+
+    assert engine.times and min(engine.times.values()) - t0 < 0.02
+
+
+def make_voice_free_song():
+    pattern = Pattern(
+        "A", [[] for _ in range(8)], events=[NoteEvent("C4", 0, 2, 1.0, 0)]
+    )
+
+    return Song("t", 120, {"A": pattern}, ["A"],
+                tracks=[Track("Flauta", "Flauta")])
+
+
+def test_the_note_keeps_its_end_when_it_starts_early(app, studio):
+    studio.song.bpm = 120
+    pattern = add_notes(studio, [(0, "C4")])
+    pattern.events[-1].lyric = "ka"
+    pattern.events[-1].duration = 4                      # 0,5 s
+
+    engine = TimedEngine()
+    player = PatternPlayer(engine, studio.banks)
+    player.start(studio.song)
+
+    QTest.qWait(900)
+    player.stop()
+
+    started = engine.times["voz_ka_C4"]
+    released = [t for _, t in engine.releases if t - started < 5]
+
+    # La sílaba empezó 0,085 s antes del tiempo y la nota acaba donde
+    # debe: suena duración + adelanto.
+    assert released
+    assert released[0] - started == pytest.approx(0.5 + 0.085, abs=0.04)
+
+
+def onset_lag(first, second):
+    """Muestras que `second` va retrasado respecto a `first` (FFT)."""
+
+    n = 1 << 18
+    a = first[:n, 0]
+    b = second[:n, 0]
+    spec = np.fft.rfft(a, 2 * n).conj() * np.fft.rfft(b, 2 * n)
+
+    return int(np.argmax(np.fft.irfft(spec)))
+
+
+def test_the_export_also_moves_the_vowel_onto_the_beat(banks):
+    def render(events):
+        pattern = Pattern("A", [[] for _ in range(8)], events=events)
+        song = Song(
+            "t", 120, {"A": pattern}, ["A"],
+            tracks=[Track("Voz", "Voz"), Track("Voz 2", "Voz")]
+        )
+
+        return render_song(song, banks)[0]
+
+    alone = render([NoteEvent("C4", 0, 4, 1.0, 0, "a")])
+
+    # Con una "sa" casi muda al lado, todo se retrasa 0,12 s: la "a"
+    # llega 0,12 s después, justo cuando la "s" deja paso a su vocal.
+    with_sa = render([
+        NoteEvent("C4", 0, 4, 1.0, 0, "a"),
+        NoteEvent("E4", 0, 4, 0.001, 1, "sa"),
+    ])
+
+    assert onset_lag(alone, with_sa) == pytest.approx(
+        0.12 * SAMPLE_RATE, abs=30
+    )

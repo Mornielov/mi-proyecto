@@ -230,6 +230,20 @@ class InstrumentBanks:
 
         return name in self.library and is_voice_folder(self.library[name])
 
+    def lead(self, name, lyric):
+        """
+        Segundos que hay que adelantar una nota para que su vocal caiga
+        en el tiempo: la consonante suena antes. Solo la voz con sílaba
+        tiene; el resto, 0.
+        """
+
+        if not lyric or not self.is_voice(name):
+            return 0.0
+
+        from src.voice_bank import syllable_lead
+
+        return syllable_lead(lyric)
+
     def voice(self, name, note, lyric=""):
         """
         Qué tocar para `note` en el instrumento `name`, o None si el
