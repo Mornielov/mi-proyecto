@@ -44,6 +44,12 @@ MODES = ("percusivo", "apagable", "sostenido")
 DEFAULT_RELEASE_SECONDS = 0.12
 
 
+# Instrumentos que cambiaron de nombre: los proyectos guardados con el
+# nombre viejo siguen cargando, ahora con el nuevo. La voz se llamó "Voz"
+# hasta que se le puso nombre.
+RENAMED_INSTRUMENTS = {"Voz": "Nemu"}
+
+
 def is_voice_folder(folder):
     """True si `instrumento.json` dice {"voz": true} (voz sintetizada)."""
 

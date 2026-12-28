@@ -25,6 +25,7 @@ from src.voice_synth import (
     HIGHEST_MIDI,
     LOWEST_MIDI,
     SAMPLE_RATE,
+    lead_seconds,
     make_syllable_note,
     midi_to_frequency,
 )
@@ -72,6 +73,14 @@ def _synthesize(midi, syllable):
         frames=len(audio),
         duration=len(audio) / SAMPLE_RATE
     )
+
+
+def syllable_lead(syllable):
+    """Segundos hasta la vocal de la sílaba (ver voice_synth.lead_seconds)."""
+
+    consonant, vowel = parse_syllable(syllable)
+
+    return lead_seconds(consonant, vowel)
 
 
 def default_catalog():

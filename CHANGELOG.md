@@ -3,6 +3,31 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.17.2
+
+- La voz tiene nombre: **Nemu** (眠, «dormir»). El instrumento «Voz» pasa
+  a llamarse Nemu (carpeta `samples/nemu`); los proyectos guardados con
+  el nombre viejo cargan con el nuevo. La canción de ejemplo usa Nemu.
+
+## 0.17.1
+
+- Corregido: la "m" y la "n" sonaban casi igual. Ahora la "n" (lengua)
+  conserva agudos que la "m" (labios) no tiene, con la transición a la
+  vocal más larga, y cada una suelta su pequeño ruido al abrir la boca.
+
+## 0.17.0
+
+- Las consonantes se adelantan: la sílaba empieza antes del tiempo (lo
+  que dura su consonante) para que la vocal caiga en él. Reproductor y
+  exportación; con voz, todo se retrasa la consonante más larga (menos
+  de 0,2 s) y la cabeza de reproducción va ese poco por delante.
+- Timbre: la ráfaga de k/g sigue al segundo formante de la vocal
+  (distinta en ki que en ko); m, n, b, d, g suenan con la boca cerrada
+  (zumbido grave, sin agudos) y m/n con el hueco de la resonancia nasal.
+- Corregido: los temporizadores de las notas retrasadas (humanización y
+  adelanto) creaban un ciclo de referencias que podía cerrar la app de
+  golpe; ahora se conectan por método.
+
 ## 0.16.1
 
 - Canción de ejemplo original, «ハロー» (`projects/Hola-Hola.json`), con

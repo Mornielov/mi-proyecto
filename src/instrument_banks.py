@@ -13,7 +13,9 @@ No usa Qt, así que se puede probar sin abrir ninguna ventana.
 
 from typing import NamedTuple, Optional
 
-from src.instrument_library import is_voice_folder, load_instrument_config
+from src.instrument_library import (
+    RENAMED_INSTRUMENTS, is_voice_folder, load_instrument_config
+)
 from src.sample_catalog import load_instrument
 from src.sample_processor import trim_sample
 
@@ -120,6 +122,8 @@ class InstrumentBanks:
 
     def canonical(self, name):
         """El nombre pedido si existe; si no (o None), el predeterminado."""
+
+        name = RENAMED_INSTRUMENTS.get(name, name)
 
         if name in self.library or name in self._injected:
             return name
@@ -229,6 +233,20 @@ class InstrumentBanks:
         name = self.canonical(name)
 
         return name in self.library and is_voice_folder(self.library[name])
+
+    def lead(self, name, lyric):
+        """
+        Segundos que hay que adelantar una nota para que su vocal caiga
+        en el tiempo: la consonante suena antes. Solo la voz con sílaba
+        tiene; el resto, 0.
+        """
+
+        if not lyric or not self.is_voice(name):
+            return 0.0
+
+        from src.voice_bank import syllable_lead
+
+        return syllable_lead(lyric)
 
     def voice(self, name, note, lyric=""):
         """
