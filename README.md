@@ -62,6 +62,33 @@ tildes o espacios), crea en esa carpeta un `nombre.txt` con el nombre en
 la primera línea. La nota de cada WAV se detecta analizando el audio.
 Los WAV sueltos en `samples/` forman el Steel Tongue Drum.
 
+## Publicar en Cloudflare
+
+`.github/workflows/web-cloudflare.yml` sube la carpeta `web/` a Cloudflare
+Pages cada vez que se fusiona en `master` algo que la afecta. Se prepara
+una sola vez:
+
+1. **Token.** En Cloudflare: *Mi perfil → Tokens de API → Crear token →
+   Crear token personalizado*. Permiso: *Cuenta → Cloudflare Pages →
+   Editar*. Recursos de la cuenta: tu cuenta. Copia el token.
+2. **ID de cuenta.** En el panel de Cloudflare, página principal de la
+   cuenta: *Copiar ID de la cuenta* (o en la barra lateral de la derecha).
+3. **En GitHub**, repositorio → *Settings → Secrets and variables →
+   Actions*:
+   - pestaña *Secrets* → *New repository secret*: nombre
+     `CLOUDFLARE_API_TOKEN`, valor el token;
+   - pestaña *Variables* → *New repository variable*: nombre
+     `CLOUDFLARE_ACCOUNT_ID`, valor el ID.
+4. *Actions → Publicar web en Cloudflare → Run workflow*. La primera vez
+   crea el proyecto `musiclab`; la web queda en `musiclab.pages.dev`.
+5. **Dominio propio.** En Cloudflare: *Workers y Pages → musiclab →
+   Dominios personalizados → Configurar un dominio* y escribe
+   `musiclab.<tu dominio>`. Si el dominio está en tu Cloudflare, el
+   registro DNS se crea solo.
+
+El token solo debe estar en los Secrets de GitHub: nunca en el código ni
+en un chat.
+
 ## Voz: Nemu
 
 **Nemu** (眠, «dormir») es la voz cantada sintética del proyecto. Canta

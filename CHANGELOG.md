@@ -3,6 +3,12 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.17.3
+
+- Publicación de la web también en Cloudflare Pages
+  (`.github/workflows/web-cloudflare.yml`), con dominio propio. Se salta
+  sin fallar mientras no estén configurados el token y el ID de cuenta.
+
 ## 0.17.2
 
 - La voz tiene nombre: **Nemu** (眠, «dormir»). El instrumento «Voz» pasa

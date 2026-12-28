@@ -1,0 +1,88 @@
+# Publica la versión web en Cloudflare Pages cada vez que cambia algo que
+# la afecta en master. Hace lo mismo que web.yml (GitHub Pages) pero
+# subiendo la carpeta web/ a Cloudflare.
+#
+# Hace falta, una sola vez, en el repositorio (Settings > Secrets and
+# variables > Actions):
+#   - Secret   CLOUDFLARE_API_TOKEN   token con el permiso
+#                                     "Cloudflare Pages: Edit" de tu cuenta
+#   - Variable CLOUDFLARE_ACCOUNT_ID  el ID de la cuenta (panel de
+#                                     Cloudflare, barra lateral derecha)
+# Mientras no estén, el trabajo se salta sin fallar. Los pasos completos,
+# incluido el dominio propio, están en el README ("Publicar en Cloudflare").
+
+name: Publicar web en Cloudflare
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "web/**"
+      - "samples/**"
+      - "src/**"
+      - "tools/**"
+      - ".github/workflows/web-cloudflare.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+env:
+  # Nombre del proyecto en Cloudflare Pages; también da la dirección de
+  # prueba (musiclab.pages.dev). Se crea solo la primera vez.
+  PAGES_PROJECT: musiclab
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    env:
+      # Los secretos no se pueden usar directamente en un "if": se pasan
+      # a una variable de entorno y se pregunta por ella.
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+
+    steps:
+      - name: Comprobar que Cloudflare está configurado
+        if: env.HAS_CLOUDFLARE != 'true'
+        run: echo "Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID, no se publica."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_CLOUDFLARE == 'true'
+
+      - uses: actions/setup-python@v5
+        if: env.HAS_CLOUDFLARE == 'true'
+        with:
+          python-version: "3.12"
+
+      # Solo lo que usa tools/construir_web.py: no hace falta PySide6.
+      - run: pip install numpy soundfile soxr pillow
+        if: env.HAS_CLOUDFLARE == 'true'
+
+      # Convierte samples/ y crea instrumentos.json, el service worker y
+      # los iconos dentro de web/.
+      - run: python -m tools.construir_web
+        if: env.HAS_CLOUDFLARE == 'true'
+
+      # La primera vez el proyecto no existe: se crea. Las siguientes
+      # dice que ya existe y se ignora, porque lo que importa es el paso
+      # de subir.
+      - name: Crear el proyecto de Pages si falta
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PAGES_PROJECT }} --production-branch=master
+
+      - name: Subir web/ a Cloudflare Pages
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web --project-name=${{ env.PAGES_PROJECT }} --branch=master
