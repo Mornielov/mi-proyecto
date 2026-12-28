@@ -3,6 +3,12 @@
 La versión actual se define en `src/app_info.py`. Se sube cuando se cierra
 un conjunto de cambios, y cada subida se anota aquí.
 
+## 0.17.1
+
+- Corregido: la "m" y la "n" sonaban casi igual. Ahora la "n" (lengua)
+  conserva agudos que la "m" (labios) no tiene, con la transición a la
+  vocal más larga, y cada una suelta su pequeño ruido al abrir la boca.
+
 ## 0.17.0
 
 - Las consonantes se adelantan: la sílaba empieza antes del tiempo (lo

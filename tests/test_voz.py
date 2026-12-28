@@ -713,3 +713,26 @@ def test_the_export_also_moves_the_vowel_onto_the_beat(banks):
     assert onset_lag(alone, with_sa) == pytest.approx(
         0.12 * SAMPLE_RATE, abs=30
     )
+
+
+def test_m_and_n_are_clearly_different_before_the_vowel():
+    # Antes sonaban casi igual (zumbido grave en las dos). La "n" cierra
+    # con la lengua, así que conserva agudos que la "m", de labios
+    # cerrados, no tiene: se oye más brillante.
+    def treble_over_hum(audio, start, end):
+        return band_db(audio, 1500, 3200, start, end) - band_db(
+            audio, 150, 500, start, end
+        )
+
+    for vowel in "aiuo":
+        for midi in (52, 60):
+            m = make_syllable_note(midi, "m", vowel)
+            n = make_syllable_note(midi, "n", vowel)
+
+            # En el zumbido la diferencia es grande; en la transición se
+            # reduce porque las dos van hacia la misma vocal (y ante "i"
+            # casi al mismo sitio), pero sigue ahí.
+            for window, margin in (((0.02, 0.06), 8), ((0.07, 0.10), 4)):
+                assert treble_over_hum(n, *window) > treble_over_hum(
+                    m, *window
+                ) + margin, (vowel, midi, window)

@@ -115,6 +115,9 @@ PALATAL_SECONDS = 0.05
 #           (grave, agudo) en Hz o "vowel" para filtrar con la vocal; el
 #           nivel es relativo al volumen de la vocal.
 #   dip:    solo la "r": cuánto cae la voz en medio (un golpe de lengua).
+#   glide:  segundos de la transición a la vocal (por defecto
+#           GLIDE_SECONDS). Las nasales la alargan: su transición es lo
+#           que más delata si es "m" o "n".
 #   murmur: frecuencia (Hz) por encima de la cual se apaga la voz mientras
 #           dura la consonante: boca cerrada, solo se oye el zumbido
 #           grave que se escapa por la garganta o la nariz.
@@ -170,10 +173,18 @@ CONSONANTS = {
     "f": dict(on=0.090, voice=0.0, locus=(300, 900, 2200), noise=(
         (0.000, 0.090, (1000, 7000), 0.30),
     )),
-    "n": dict(on=0.075, voice=0.85, locus=(250, 1500, 2500), noise=(),
-              murmur=1000, zero=1800),
-    "m": dict(on=0.075, voice=0.85, locus=(250, 1000, 2200), noise=(),
-              murmur=900, zero=1100),
+    # m y n se distinguen por dónde se cierra la boca: la "m" con los
+    # labios (el segundo formante arranca muy abajo y su hueco nasal
+    # está cerca de 1 kHz) y la "n" con la lengua (arranca arriba, cerca
+    # de 1,8 kHz, y el hueco está más arriba). Con el zumbido grave
+    # igual en las dos, solo eso las separa; por eso `murmur` es alto:
+    # si apagara todo lo que pasa de 1 kHz, las dos sonarían igual.
+    "n": dict(on=0.075, voice=0.85, locus=(250, 1800, 2700), noise=(
+        (0.062, 0.078, (2500, 5500), 0.12),                 # suelta la lengua
+    ), murmur=3000, zero=1900, glide=0.10),
+    "m": dict(on=0.075, voice=0.85, locus=(250, 800, 2000), noise=(
+        (0.062, 0.078, (150, 1200), 0.18),                  # abre los labios
+    ), murmur=2600, zero=1000, glide=0.10),
     "r": dict(on=0.050, voice=0.80, locus=(400, 1450, 1900), noise=(),
               dip=0.7),
     "y": dict(on=0.060, voice=0.90, locus=(300, 2300, 3000), noise=()),
@@ -388,7 +399,9 @@ def make_syllable_note(
                     + PALATAL_LOCUS[row] * through
                 )
 
-            blend = _smoothstep((control_t - start_glide) / GLIDE_SECONDS)
+            blend = _smoothstep(
+                (control_t - start_glide) / recipe.get("glide", GLIDE_SECONDS)
+            )
             centers[row] = from_locus * (1 - blend) + base[row] * blend
 
     # Primer formante siguiendo al tono en las notas agudas.
